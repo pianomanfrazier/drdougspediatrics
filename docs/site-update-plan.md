@@ -23,6 +23,8 @@ Combine the external auditor's findings with the [local accessibility audit](acc
 
 ## Preserve the payment workflow
 
+See [hosting and payment test setup](deployment.md) before changing credentials or deployment. The Netlify payment function is also used by the frontend intended for HostGator production; staging tests must use an isolated endpoint and matching test keys.
+
 Customers enter their office account number and the amount they want to pay. The existing billing/payment system does not provide a web integration or balance lookup. Staff use the account reference attached to the Stripe payment to apply it manually to the correct office account.
 
 Preserve that workflow after migration. Do not imply that the entered amount has been checked against an outstanding balance. Treat the account number as a string so leading zeros are preserved. Confirm the office's actual account-number format before retaining the current two-to-five-digit validation rule.

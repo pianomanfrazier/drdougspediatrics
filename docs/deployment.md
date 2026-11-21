@@ -1,0 +1,92 @@
+# Hosting and payment test setup
+
+Recorded November 20, 2026. **Status: documentation only. Test credentials, deployment automation, and hosting changes have not been configured.**
+
+The main website is manually uploaded to HostGator, where the office also keeps its email. The staging frontend is at [drdoug.netlify.app](https://drdoug.netlify.app/). PDFs are also uploaded manually, and newer versions may exist only on HostGator. Preserve this arrangement while preparing the [deferred site updates](site-update-plan.md).
+
+## The Netlify payment endpoint is a production dependency
+
+The repository's `assets/payment.js` uses a live Stripe publishable key and posts charges to `https://drdoug.netlify.app/.netlify/functions/payment`. The function reads `STRIPE_SECRET_KEY` from its environment. Consequently, a HostGator page using this script also depends on the Netlify backend for real payments.
+
+**Do not replace the existing `STRIPE_SECRET_KEY` with a test key merely because the Netlify frontend is called staging.** That would also affect the production payment endpoint. Netlify's production deploy context refers to the site's primary deployment, not to whether this project informally calls that frontend staging.
+
+Recheck the deployed HostGator script before changing this topology. No account environment values were inspected as part of this documentation work.
+
+## Proposed isolated Stripe tests
+
+Keep the existing live payment function and its credentials intact. A small separate test function on the same Netlify site can support staging without a framework or a full Checkout migration. A separate Netlify project with only test credentials is another option if stronger deployment isolation becomes useful.
+
+Suggested configuration for the same-site approach:
+
+| Use | Browser key | Server key | Endpoint |
+| --- | --- | --- | --- |
+| HostGator production | Existing live publishable key | Existing `STRIPE_SECRET_KEY` | Existing `/.netlify/functions/payment` |
+| Netlify staging | New `STRIPE_TEST_PUBLISHABLE_KEY` value | New `STRIPE_TEST_SECRET_KEY` | Separate function such as `/.netlify/functions/payment-test` |
+
+These test variable names and endpoint are a proposal, not existing configuration. Setting the variables alone will not make the current frontend select them.
+
+When implementing:
+
+1. Create or select an appropriate Stripe sandbox/test environment. Obtain matching publishable and server keys from that same environment; do not assume the old commented-out test key still matches the intended account.
+2. Store the test credentials through Netlify's environment-variable settings or authenticated CLI. Keep the secret or restricted server key available only to the functions that need it. Do not commit it or paste it into documentation.
+3. Add a separate test endpoint that uses only the test server key and rejects live-mode key configuration. Do not let a caller choose arbitrary secret keys or fall back from missing test configuration to live credentials.
+4. Supply only the publishable key to the staging browser. A small public configuration function is one way to do this without a frontend build pipeline. Its response must never contain the server key.
+5. Select payment configuration explicitly for known production and staging hosts. Do not provide a browser toggle that turns staging into live payments, or silently default unknown hosts to live mode. Show a visible test-mode label on staging.
+6. Keep test tokens and requests on the test endpoint. Verify that staged pages never post payments to the live endpoint and production pages keep their intended live configuration.
+7. Verify configuration and responses with mocks first, then exercise Stripe test payments. Use dummy office account references. Include success, decline, cancellation, and lost-response cases and confirm that no live payment is created.
+
+The current missing `message-box` defect still affects meaningful end-to-end testing. Handle visible and accessible test results as part of this work, with its scope recorded in audit finding 04. Preparing isolated tests does not by itself authorize the full Checkout migration or broader accessibility remediation.
+
+## Keep HostGator deployment simple
+
+HostGator documents SSH and SFTP access for supported Linux hosting plans, and lists rsync support. Availability, credentials, document root, and port must be confirmed for this specific account. Its documentation lists port 2222 for shared hosting and 22 for VPS/dedicated hosting. cPanel's Git Version Control feature can also deploy selected files if enabled on the account.
+
+For infrequent releases, a small manually invoked upload script is a reasonable starting point. A manually triggered GitHub Actions workflow could run the same deployment later. Neither requires a website framework or frontend build system. Do not configure either until the account's connection details and correct website directory are known.
+
+The deployment should:
+
+- Upload only public site content: `index.html`, `payment-plans/`, and the required portions of `assets/`.
+- Exclude `assets/files/` from all uploads, overwrites, and deletion while HostGator remains authoritative for PDFs.
+- Preserve unrelated server-managed files, including existing HostGator configuration and certificate paths.
+- Keep `.git/`, `.env`, `node_modules/`, `lambda-src/`, `lambda/`, project documentation, and tooling out of the HostGator web upload. Netlify functions are deployed separately to Netlify.
+- Preview the file list with a dry run before release. Do not use a blanket mirror/delete operation against the web root. Excluding PDFs from deletion alone is insufficient: stale repository copies must also be excluded from upload.
+
+If using cPanel Git deployment, write a narrow `.cpanel.yml` that copies the intended public files and preserves the separately maintained PDF directory. Do not copy the whole repository into `public_html`.
+
+## PDFs outside the deployment
+
+Four PDFs are currently tracked under `assets/files/`, so existing repository copies may be older than the manually uploaded production files. Do not overwrite HostGator's versions simply because files are tracked. Adding an ignore rule would not stop Git from tracking files that are already committed.
+
+Keep production PDF links at their existing paths and continue uploading replacements manually if that remains convenient. Before deciding to untrack anything, inventory the actual HostGator files, identify the authoritative versions, and back them up. Frequent changes alone do not prevent using Git; separate management is an operational choice here.
+
+Netlify staging needs a separate decision for those documents: either keep an updated staging copy or point its PDF links at the production documents on HostGator. Do not assume Git deployment includes files that only exist on the server. Any staging-specific links should be handled deliberately, without changing where production customers retrieve documents.
+
+## Website and email hosting can be separate
+
+Moving the website to Netlify would not inherently require moving the office's mailboxes. Netlify supports using an external DNS provider for website records, and HostGator documents separate DNS records for email hosting.
+
+This is an optional future choice, not a prerequisite for isolated Stripe tests or upload automation. If considered, inventory DNS first: preserve the actual mail destinations and email authentication records. In particular, an MX record pointing at the root domain, or a mail hostname aliased to that root, can be affected by changing the website's root address. Do not assume leaving MX text unchanged guarantees email keeps working. Plan PDF availability before any website move as well.
+
+## Follow up when work resumes
+
+- [ ] Confirm the deployed frontend-to-payment endpoint relationship.
+- [ ] Choose the isolated test endpoint or separate test project approach.
+- [ ] Configure matching test keys outside the repository and implement explicit host configuration.
+- [ ] Verify payment results and staging-only test requests before using Stripe's test cards.
+- [ ] Confirm HostGator SSH/SFTP access, port, and the actual site document root.
+- [ ] Inventory and back up current server PDFs; define deployment exclusions.
+- [ ] Prepare a dry-run-first deployment command; add manual CI deployment only if useful.
+- [ ] Leave DNS and email unchanged unless a hosting move is separately requested.
+
+## Provider references
+
+- [Stripe API keys and sandbox separation](https://docs.stripe.com/keys)
+- [Netlify environment variables, scopes, and deploy contexts](https://docs.netlify.com/build/environment-variables/overview/)
+- [HostGator SSH access](https://www.hostgator.com/help/article/how-do-i-get-and-use-ssh-access)
+- [HostGator SFTP and FTPS](https://www.hostgator.com/help/article/secure-ftp-sftp-and-ftps)
+- [HostGator compatible technologies](https://www.hostgator.com/help/article/hg-compatible-technologies)
+- [cPanel Git deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/)
+- [Netlify with external DNS](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/)
+- [HostGator website and email DNS records](https://www.hostgator.com/help/article/how-to-point-my-domain-to-hostgator-when-using-dns-elsewhere)
+
+Provider features can change; verify the current documentation and the actual account capabilities when implementing.
