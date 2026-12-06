@@ -1,88 +1,185 @@
-# Accessibility updates and Stripe migration plan
+# Accessibility remediation and Stripe Checkout plan
 
-Recorded November 20, 2026. **Status: deferred pending the external accessibility audit report.**
+Updated December 6, 2026. **Status: assessment reconciled for planning; implementation and retesting have not started. All findings remain open.**
 
-Combine the external auditor's findings with the [local accessibility audit](accessibility-audit-2026-11-20.md), then implement the agreed repairs and migrate the legacy Stripe integration. The current work records findings and requirements; payment behavior and site implementation remain unchanged.
+Address the external WCAG 2.1 AA assessment and the [November 20 local audit](accessibility-audit-2026-11-20.md) together. Replace legacy Stripe Checkout while repairing payment entry, validation, and feedback. Preserve the static single-page main site, Payment Plans page, plain HTML/CSS/JavaScript, and small Netlify functions. No frontend framework, customer portal, billing integration, or database is needed for the proposed manual reconciliation workflow.
 
-## Design constraints
+## Assessment scope and evidence
 
-- Keep the site intentionally lean: static HTML, CSS, and small JavaScript files with no frontend framework.
-- Preserve the single-page design and the existing Payment Plans page.
-- Prefer native HTML controls and semantics for accessible behavior. A native dialog and ordinary forms should cover payment entry without a UI library.
-- Keep backend work in small Netlify functions. Add dependencies only when they serve a concrete need, such as the supported Stripe server SDK.
-- Consider lightweight templating only if duplicated markup becomes a demonstrated maintenance problem. A framework, site generator, or new frontend build pipeline is outside the planned scope.
-- Keep staff reconciliation manual. A database, customer portal, and billing-system integration are not required for this migration.
+RSI Security tested Home, Payment Plans, and three patient PDFs on November 19, 2026, with developer payment-flow confirmation dated November 20. The report is marked confidential: keep the original and detailed evidence outside this public repository. This plan paraphrases actionable findings without reproducing report pages or contact details. Recommendations in the report are evidence for planning, not authorization to contact vendors, deploy, or change accounts.
 
-## Reconcile the external audit
+| Measure | Reported total |
+| --- | --- |
+| Individual issues | 26 |
+| Priority 1 issues | 22 |
+| Priority 2 issues | 4 |
+| WCAG 2.1 A/AA criteria met | 21 |
+| Criteria not met or partly met | 19 |
+| Criteria not applicable | 10 |
 
-- [ ] Review the external report for confidential content and sharing restrictions before adding it to this public repository. Record its date, scope, and actionable findings here; keep the full report private if it is not intended for publication.
-- [ ] Map its findings to the local audit's finding numbers, preserving source attribution and avoiding duplicate work.
-- [ ] Resolve conflicting findings through reproduction and the applicable accessibility criteria.
-- [ ] Add new findings and confirm priorities, including video, document, and third-party checks that remain unverified locally.
-- [ ] Update this plan and the audit checklist before implementing the combined changes.
+Issues and criteria are different counts: a repair can address several criteria, and one criterion can have several issues. The identifiers run from ADA-001 through ADA-027 with **no ADA-005**. Preserve the assessor's IDs. The PDF does not contain the complete 50-criterion results matrix; obtain it with the retest evidence rather than inventing individual pass records.
 
-## Preserve the payment workflow
+Planning review inspected repository revision `1cc9b27`: zoom restrictions, opacity-only dialog hiding, legacy Checkout, direct Charges API, missing result element, accordion-state omissions, and other cited markup/CSS remain present. This was source inspection, not a new browser audit. The web tool retrieved live Home text; direct source comparison was unavailable in this environment and the live Payment Plans fetch failed. Verify production parity, current widgets/PDFs, and interactions before implementation and release. An unavailable fetch is not evidence of an accessibility failure.
 
-See [hosting and payment test setup](deployment.md) before changing credentials or deployment. The Netlify payment function is also used by the frontend intended for HostGator production; staging tests must use an isolated endpoint and matching test keys.
+The external benchmark is WCAG 2.1 AA. Retain additional local WCAG 2.2 observations as engineering checks without silently changing the assessment benchmark or its issue count.
 
-Customers enter their office account number and the amount they want to pay. The existing billing/payment system does not provide a web integration or balance lookup. Staff use the account reference attached to the Stripe payment to apply it manually to the correct office account.
+## Complete issue crosswalk
 
-Preserve that workflow after migration. Do not imply that the entered amount has been checked against an outstanding balance. Treat the account number as a string so leading zeros are preserved. Confirm the office's actual account-number format before retaining the current two-to-five-digit validation rule.
+All rows are **open**. “Local” means finding numbers or additional-review letters in the historical audit. Ryan owns code/deployment; the office owns document sources and vendor accounts, with technical support from Ryan.
 
-## Proposed Stripe migration
+| External ID | Priority | Repair and acceptance condition | Owner / batch | Local overlap |
+| --- | --- | --- | --- | --- |
+| ADA-001 | P1 | Allow Home zoom; verify pinch zoom and enlarged layout. | Ryan / pages | 05 |
+| ADA-002 | P1 | Allow Payment Plans zoom; verify widget and Home link at enlargement. | Ryan / pages | 05 |
+| ADA-003 | P1 | Name informational/reviews frames distinctly; remove decorative background from assistive navigation. Check all 10 frames, including collapsed panels. | Ryan / semantics | 10 |
+| ADA-004 | P1 | Name social links and payment close button; hide decorative SVGs from assistive technology. | Ryan / semantics + payment | 08 |
+| ADA-006 | P1 | Put all 13 accordion buttons inside headings; synchronize expanded state and panel visibility. | Ryan / semantics | 09 |
+| ADA-007 | P2 | Add day row headers and time-period column headers to hours; verify table navigation. | Ryan / semantics | 13 |
+| ADA-008 | P1 | Add visible field-specific payment errors, invalid state, associations, and first-error focus. | Ryan / payment | 03 |
+| ADA-009 | P1 | Explain account syntax and USD amounts before entry; retain help when errors appear. | Ryan / payment | 03 |
+| ADA-010 | P1 | Describe award, office-building, and family photos; remove misleading family-photo tooltip. | Ryan / semantics | 14; external adds two photos |
+| ADA-011 | P1* | Correct Cherry image alternative/decorative treatment and verify rendered widget. | Office + Cherry / vendors | D; external confirms failure |
+| ADA-012 | P1 | Make errors understandable without color; verify error text/border contrast. | Ryan / payment | 03, 06 |
+| ADA-013 | P1 | Give top contact links reliable contrast across video frames and viewports. | Ryan / pages | 06 |
+| ADA-014 | P1 | Add visible working background-video pause/resume control, or replace with a static image. | Ryan / pages | 07 |
+| ADA-015 | P1 | Remove closed-dialog and invisible back-to-top controls from navigation; focused controls must be visible. | Ryan / pages + payment | 01 |
+| ADA-016 | P1* | Remove invisible Cherry focus stops or provide visibility and a clear indicator. | Office + Cherry / vendors | D; external confirms failure |
+| ADA-017 | P1 | Use a named modal with initial focus, containment, Escape/Close, inert background, and focus restoration. | Ryan / payment | 01, 02 |
+| ADA-018 | P1 | Repair current New Patient PDF: tags, reading structure, language, meaningful title; verify PAC and screen-reader use. | Office / documents | C; live/repository discrepancy |
+| ADA-019 | P1 | Repair Medical History PDF: five graphics' alternatives/decorative roles, reported structure errors, and title. | Office / documents | C; external supplies details |
+| ADA-020 | P1 | Repair Small Smiles PDF: tags, structure, language, title, decorative image treatment; verify PAC and reading order. | Office / documents | C |
+| ADA-021 | P1 | Ensure Payment Plans link's accessible name includes visible “Home.” | Ryan / pages | 12 |
+| ADA-022 | P1 | Strengthen payment field boundaries and close icon, including focus/error states. | Ryan / payment | 06; external adds close icon |
+| ADA-023 | P1* | Repair OperaDDS rating, badge, and date contrast through settings/provider update; measure rendered colors. | Office + OperaDDS / vendors | D; external confirms failure |
+| ADA-024 | P2 | Name map marker/popup close control; verify keyboard operation and close-icon contrast. | Ryan / map | 08, 06 |
+| ADA-025 | P2 | Replace faint Payment Plans Home focus indicator and measure contrast. | Ryan / pages | New external finding |
+| ADA-026 | P2 | Provide equivalent single-pointer map functionality; remove required two-finger interaction or add equivalent controls. | Ryan / map | New external finding |
+| ADA-027 | P1 | Wrap section menu at 320 CSS pixels/400% zoom; all links visible without horizontal menu scrolling. | Ryan / pages | 11; external emphasizes menu |
 
-Replace the legacy `checkout.stripe.com/checkout.js` popup and direct `stripe.charges.create` call with server-created Checkout Sessions and Stripe's hosted payment page. Use the current stable, supported Stripe SDK and API version at implementation time; verify Node/Netlify compatibility and record the selected versions then. Updating the SDK alone does not replace the legacy payment flow.
+*The vendor section does not explicitly label its three issues. Schedule ADA-011, ADA-016, and ADA-023 as P1: this reconciles the stated 22 P1 total with the four explicitly labeled P2 items (007, 024, 025, 026). Confirm this attribution with the assessor. There are 20 first-party code issues, three document issues, and three vendor issues. ADA-004 and ADA-015 span multiple batches and need all affected controls verified before closure.*
 
-1. Keep a small accessible account-number and amount form on the site.
-2. Submit the account reference and amount to a Netlify function. Validate both on the server, convert the amount safely to integer USD cents, and enforce reasonable amount limits. Do not rely on browser validation alone.
-3. Create a one-time Checkout Session for the entered amount. Construct the line-item description and reconciliation fields on the server.
-4. Return the session URL and redirect the browser to Stripe. Stripe handles card entry, authentication, and payment-decline feedback on its hosted page.
-5. Prefer returning customers to a confirmation state on the existing page. Add a separate small confirmation page only if it provides a clear benefit. Retrieve the session server-side and check its payment status before reporting success. A URL parameter such as `success=true` is not evidence of payment.
-6. Keep cancellation, confirmed failure, and an unknown outcome after a connection error distinct. Provide accessible status feedback for the portions the site owns, including inability to start checkout or verify a result.
+## Reconcile differences and retain local findings
 
-Carry the office account reference explicitly:
+- **Reflow:** the report describes general reflow positively but fails the horizontal menu. Local finding 11 also recorded clipped header/footer email text. Repair both menu wrapping and contact wrapping; remove overflow causes rather than concealing them globally.
+- **Contrast:** the top-bar repair alone does not fix the locally measured hero-title failure. Measure title, tagline, navigation, contact links, payment controls/errors, and map close icon. Use reliable backgrounds/overlays and multiple video frames. Normal text needs 4.5:1; qualifying large text and required control boundaries/icons need 3:1.
+- **Results:** both reviews identify the absent `message-box`. The report treats today's absent status messages as 4.1.3 not applicable, rather than an extra failure. Fix the functional defect and test announcements introduced by the migration without inflating the issue count.
+- **PDF versions:** local inspection found a tagged repository New Patient form; the external assessor found an untagged, newer live form. Both can be correct. Inventory HostGator and editable sources before replacing anything.
+- **Media:** retain the external evidence of accurate captions for eight speech videos; verify captions remain usable and check meaningful visual information/audio description where applicable. Local media checks were incomplete; caption-track presence alone proves little.
+- **Other local improvements:** add appropriate landmarks/bypass navigation and reduced-motion support while changing those areas. These are not new external IDs. A reduced-motion preference does not replace a pause control for other visitors if autoplay continues.
+
+## Delivery sequence and effort
+
+Allow approximately **6–10 working days of development and verification**, spread over two to three calendar weeks after implementation starts. This is an estimate; older function tooling, document remediation, and vendor turnaround may extend it. Start office/vendor work on day one. Track first-party completion separately from closure of all 26 issues.
+
+| Sequence | Deliverable | Completion gate |
+| --- | --- | --- |
+| 1. Baseline, day 1 | Reproduce barriers on current hosts; inventory PDFs; office obtains sources, PAC details, and provider responses. Record deployment configuration privately. | Authoritative files and isolated test setup identified; no production payment submissions. |
+| 2. Page repairs, days 1–3 | Zoom, menu/contact wrapping, contrast, motion, focus, social/frame/image names, accordions, hours, Home link, map, landmarks. | Focused keyboard, screen-reader, contrast, and zoom checks on both pages. Can release independently if payment work takes longer. |
+| 3. Checkout migration, days 3–6 | Accessible dialog/form, hosted Checkout, validation, reference propagation, retry protection, cancellation, verified results. | Supported runtime/build, isolated payment tests, staff reconciliation review. |
+| 4. Documents/vendors, from day 1 | Office repairs forms and pursues widget fixes; Ryan verifies replacements/settings or alternatives. | PAC plus manual document checks; actual rendered widget retest. External turnaround remains unknown. |
+| 5. Integration/release, days 7–10 | Complete browser/payment checks, per-ID evidence, controlled release and rollback preparation. | All first-party checks pass; unresolved external barriers explicitly recorded. |
+| 6. Independent retest | Office arranges RSI retest of pages, PDFs, and new payment flow. | Assessor confirms repairs and reconciles remaining findings. |
+
+Day ranges overlap and should be adjusted after reproduction. The report's suggested remediation window is not a determination of a legal deadline for this practice; this plan does not establish regulatory applicability.
+
+## Stripe: customer experience
+
+1. A native **Make a Payment** button opens a labeled native `<dialog>`. Set initial focus inside, contain keyboard navigation, allow Escape/Close, make the background inert, and restore trigger focus on closing. Closed controls are absent from navigation. Check dialog scrolling with mobile zoom/software keyboard.
+2. Keep manual entry of office account reference and USD amount. Explain that no balance lookup exists. Preserve leading zeros by treating the reference as a string; confirm actual account syntax before retaining the old two-to-five-digit rule.
+3. Use a real form with Enter submission, persistent format help, visible field errors, `aria-invalid`, associated descriptions, and first-error focus. Accept ordinary amounts such as `100`, `100.5`, and `100.50`, normalize for review, and explain unsupported formats. Reject zero, negative, excessive, or malformed amounts.
+4. Show reference and formatted amount before leaving, with **Continue to secure payment** and a brief redirect explanation. Keep amount/quantity fixed in Checkout. Stripe hosts card entry, authentication, and decline/retry feedback. Use server-created Sessions and redirect to the returned URL, following [Stripe's legacy Checkout migration guide](https://docs.stripe.com/payments/checkout/migration).
+5. Configure a cancel return that reopens payment entry for correction. Keep values only for the current tab/attempt as needed; do not put reference or amount in return URLs. Changed inputs need a new attempt and protection against unintentionally reusing the old Session. Returning/canceling is not proof of payment failure; verify an uncertain existing attempt before allowing another payment.
+6. On payment return, display **checking payment** and retrieve status server-side. Announce success only after verified paid status. Distinguish confirmed failure, unpaid/canceled/expired, processing, and unknown/unavailable results. Offer recheck/contact assistance for uncertainty without encouraging immediate repayment. Put status/error regions in the page before updating them. See [Stripe confirmation guidance](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=stripe-hosted).
+
+## Stripe: implementation requirements
+
+- Validate account reference and decimal amount server-side; convert safely to integer USD cents and enforce office-approved limits. Validate JSON, request size, and methods. Do not trust browser descriptions, totals, or redirect origins.
+- Configure trusted staging/production return URLs and explicit allowed origins, including HostGator cross-origin preflight handling. Add appropriate repeated-creation limits; CORS alone is not abuse prevention. Return safe validation/operational errors without raw Stripe internals.
+- Use one stable idempotency key per creation attempt, including retries after a lost response. Disable duplicate submission while pending. Do not generate a fresh key per retry. Input changes/new intentional attempts need a new key and safe handling of any prior session. Test double clicks, reload, back navigation, cancellation/editing, and recovery.
+- Store only minimal current-tab attempt data needed for recovery and clear it after terminal outcomes. Keep sensitive data out of logs, fixtures, and screenshots.
+- Add a small server-side status function. Validate the identifier and bind the Session to its originating attempt with a suitable opaque token. Return minimal status/amount data without caching or exposing unnecessary payer details. Check intended mode/purpose, USD amount, and `payment_status`; a success URL parameter or Session `status=complete` alone is insufficient.
+- Initially support card payments and supported card wallets after testing. Defer delayed payment methods unless pending/failure states are implemented. Stripe can handle declines within Checkout; network loss must not become an invented final failure.
+- Remove obsolete browser token/Charges handling, legacy Checkout script, and unused browser keys/configuration after cutover. Direct hosted URL navigation need not retain a publishable key.
+
+Carry the office reference on the payment as well as the Session:
 
 | Stripe field | Purpose |
 | --- | --- |
-| `client_reference_id` | Reconcile the Checkout Session with the office account |
-| Session `metadata.account_number` | Include the reference in session records and completion events |
-| `payment_intent_data.metadata.account_number` | Attach the reference to the underlying payment, rather than only the session |
-| `payment_intent_data.description` | Preserve a readable payment description for staff, subject to verifying the current API behavior |
+| `client_reference_id` | Session reconciliation |
+| Session `metadata.account_number` | Session records/events |
+| `payment_intent_data.metadata.account_number` | Underlying payment reconciliation |
+| `payment_intent_data.description` | Human-readable payment reference for staff |
 
-Session metadata does not automatically copy to the underlying payment. Verify that staff can find the account reference in the actual Stripe payment view or export they use. The reference is reconciliation data, not authentication or proof of the customer's balance.
+Session metadata does not automatically propagate to the payment; set nested PaymentIntent fields explicitly. Verify the reference, including leading zeros, in the actual Dashboard/export workflow staff use. Add no unnecessary patient/treatment details. See [Stripe metadata propagation](https://docs.stripe.com/metadata).
 
-Use a consistent idempotency key for retries of one session-creation attempt, and prevent repeated form submission while checkout starts. Keep secret keys on the server and use a fixed trusted site origin for return URLs.
+Staff continue applying verified Stripe payments manually. The return page confirms status to the customer; it does not update a ledger or trigger fulfillment. If automated recording, notifications, or fulfillment is added, first implement signed webhooks and duplicate-event handling: Stripe documents that customer return is not a reliable fulfillment trigger. No such automation is required for the proposed manual workflow.
 
-For any automated recording or notifications added later, use verified Stripe webhooks, check the payment status, and process duplicate deliveries safely. A return-page visit alone is not a reliable accounting event. The existing manual Dashboard workflow does not require adding an application database merely to support a redirect.
+### Versions and build compatibility
 
-Likely files: `assets/payment.js`, `lambda-src/payment.js`, payment markup in `index.html`, focused CSS changes, and any small function needed to retrieve session status. Review the current function build setup and generated `lambda/` output when updating the SDK. Remove obsolete legacy Checkout loading and frontend key/configuration once the replacement no longer needs them.
+Official sources checked December 6, 2026 list API **`2026-11-18.endive`** and stable **`stripe-node` 23.2.0**. Pin the tested API explicitly and lock the selected SDK; recheck releases/changelogs when implementation begins. Do not change the account-wide default API solely for this migration. Sources: [API versioning](https://docs.stripe.com/api/versioning), [SDK release](https://github.com/stripe/stripe-node/releases/tag/v23.2.0).
 
-## Accessibility work alongside migration
+The SDK declares Node **20 or newer**; this workspace runs **18.18.0**, and the repository has no explicit Node runtime pin. Select an actively supported LTS available in Netlify for both build/functions, then verify SDK and existing `netlify-lambda` compatibility. Preserve the existing function build if compatible; otherwise make the smallest necessary backend packaging change. No frontend pipeline is needed. Source: [SDK runtime requirement](https://github.com/stripe/stripe-node/blob/v23.2.0/package.json).
 
-Use the local audit for evidence, source locations, and retest steps. Update its finding statuses as work is completed.
+Edit `lambda-src/`, update package/lockfile and runtime configuration as needed, and regenerate `lambda/` with the supported build; never hand-edit bundled functions. Likely frontend changes are payment markup in `index.html`, `assets/payment.js`, and focused shared CSS. Add only the small server helpers actually required.
 
-- [ ] Resolve findings 01–04 together: hidden focus targets, modal behavior, validation, and payment results. Replace obsolete result-handling code as part of migration rather than carrying it into the new flow.
-- [ ] Resolve findings 05–07: zoom restrictions, contrast, and uncontrolled background motion.
-- [ ] Resolve findings 08–14: accessible names, accordion state, frame titles, reflow, the Home link name, hours-table relationships, and the award text alternative.
-- [ ] Reconcile landmark/bypass improvements and all manual checks with the external report.
+### Test isolation and cutover
 
-## Validation before release
+Follow [hosting and payment test notes](deployment.md). Their earlier publishable-key examples apply to legacy token checkout; the new pure hosted redirect may not need a browser key.
 
-- [ ] Exercise successful payment, decline/retry, cancellation, session-creation failure, and lost/failed confirmation responses in Stripe test mode.
-- [ ] Verify cents conversion, amount limits, leading-zero account references, and server rejection of invalid input.
-- [ ] Confirm the office account reference appears on the completed payment in the staff workflow.
-- [ ] Check duplicate clicks and request retries; ensure an uncertain result does not tell the customer to pay again without checking.
-- [ ] Check any delayed payment methods offered by Checkout, or deliberately limit the offered methods for the initial release. Do not equate a completed session with paid status for every method.
-- [ ] Verify any webhook behavior if automatic recording or notifications are implemented.
-- [ ] Test keyboard navigation, screen-reader announcements, focus restoration, mobile zoom/reflow, and the external auditor's acceptance criteria.
-- [ ] Run an updated accessibility scan and review relevant incomplete results manually.
-- [ ] Review production keys, return URLs, and deployment/runtime configuration before release; retain a rollback path.
+- The Netlify `payment` endpoint is a live HostGator dependency. Keep its live secret/behavior intact while testing.
+- Prefer a separate test Netlify project for the runtime/SDK migration so a build change cannot replace the live backend. A separate test function is acceptable only with demonstrated code, credential, and deployment isolation. Use test secrets only, fail closed if missing, and never fall back to live credentials.
+- Explicitly select endpoints for known hosts, label staging as test mode, and reject unknown-host payment configuration. Never use a browser toggle to activate live payments.
+- Deploy new production Session/status endpoints before switching HostGator frontend assets. Keep legacy endpoint support briefly for cached pages, then retire it after cutover checks. Keep new status endpoints available for already-created Sessions during rollback. Version assets where needed to prevent mixed releases.
+- Back up the existing frontend/function release, confirm configuration privately, and release the tested pair. Verify staging traffic goes only to test endpoints; no routine live payment tests.
 
-## Stripe references
+## Patient PDFs: office work in parallel
 
-- [Legacy Checkout migration](https://docs.stripe.com/payments/checkout/migration)
-- [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create)
-- [Metadata and propagation between Stripe objects](https://docs.stripe.com/metadata)
-- [Hosted Checkout confirmation behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=stripe-hosted)
+The office owns current editable sources and approved wording; Ryan supports checks/links/uploads. Do not rebuild forms from stale repository copies.
 
-Recheck current documentation when implementation resumes, especially version-specific parameters and deployment requirements.
+1. Inventory/back up actual HostGator PDFs and Word/Acrobat sources. Compare privately; the report identifies a newer live New Patient form than the repository version.
+2. Repair source headings, lists/tables, reading order, image alternatives/decorative roles, title, and English language. Export Word PDFs with document structure tags enabled, not Print to PDF. Exporting alone does not establish accessibility.
+3. Use detailed PAC results to repair Medical History graphics/structure and inspect the complete document.
+4. Run PAC on all three replacements and manually inspect reading order, headings/tables, images, zoom, title, language, and instructions with a screen reader. Record any remaining PAC findings and their manual disposition.
+5. Confirm an accessible completion route for these print-and-fill forms, such as office assistance by phone/at the visit. If independent digital completion is required, consider accessible fillable versions. A patient-data collection backend is outside this incidental repair.
+6. Upload verified replacements at existing links, verify downloaded live files, then deliberately synchronize approved repository/staging copies. General deployment must exclude `assets/files/` from upload, overwrite, and deletion; PDF replacement is a separate explicit operation.
+
+The inactive breach-notice PDF is outside the three-document assessment scope. Preserve it and reassess if linked publicly again.
+
+## Vendors and fallback decisions
+
+These are proposed office actions; no messages have been sent:
+
+- **Cherry:** request image semantics, visible keyboard focus, current VPAT/ACR, and a fix date, referencing ADA-011/016. Check supported settings first. Test calculator/language/navigation states without submitting a real financing application.
+- **OperaDDS:** inspect rating/badge/date color settings; otherwise request a provider correction and current VPAT/ACR for ADA-023. Measure rendered output. Naming the parent frame does not fix internal contrast.
+- **RSI:** obtain detailed PAC reports/screenshots and the criterion matrix through the office's existing channel; clarify vendor priorities and arrange retest after release.
+
+If barriers persist, consider accessible first-party information and clearly named links in place of an embed, or a replacement provider/presentation. Verify destination accessibility and equivalent functionality before closure. A phone number alone does not establish full equivalence. Use supported settings/markup repairs where possible; cross-origin frame internals need a provider change or replacement.
+
+Record residual barriers explicitly. Do not claim entire pages conform by simply adding “except third-party widgets”: WCAG includes full pages and complete processes. Discuss accurate scope and any partial-conformance statement with the assessor. Sources: [WCAG conformance requirements](https://www.w3.org/TR/WCAG21/#conformance-reqs), [third-party partial conformance](https://www.w3.org/TR/WCAG21/#statement-of-partial-conformance-third-party-content).
+
+## Verification and closure
+
+`npm test` is an intentionally failing placeholder, not a release check. Add focused meaningful backend/payment tests, run the function build under the selected runtime, and verify interactions in browsers.
+
+| Area | Required checks |
+| --- | --- |
+| Keyboard/dialog | Fresh-load Tab order, visible focus, Enter/Space, initial focus, both navigation directions, containment, Escape/Close, inert background, restoration, no hidden controls. Back-to-top is visible whenever focusable. |
+| Responsive | Actual 200% enlargement, 400% browser zoom, 320 CSS pixel layout, phone pinch zoom, orientation, email wrapping, text spacing, dialog/software keyboard, no clipped content/hidden menu links. Retain horizontal scrolling only where appropriate for genuinely two-dimensional tables. |
+| Assistive technology | NVDA or Narrator on Windows and VoiceOver/Safari where available: labels/help/errors/status, headings, 13 accordion states, hours, frames, images, social/map controls, Home label. Record untested combinations. |
+| Contrast/motion | Text, icons, borders, focus/hover/error states, multiple video frames, provider output; pause/resume and error handling; reduced-motion static alternative. |
+| Server/payment | Invalid JSON/fields, amount limits/cents parsing, leading zeros, browser bypass; test-mode success, decline/retry, authentication, cancellation/editing, expiry, lost creation/confirmation response, duplicate requests/reload, tampered session/return data, wrong mode, pending/unknown results. Verify one intended payment and staff reference visibility. |
+| Documents | Authoritative versions, PAC plus manual checks, completion instructions, live replacement download matches approved file. |
+| Regression | Fresh axe scan with open/closed panels and dialog states; manually inspect incomplete results; both hosts/pages, widgets, then independent retest. No scan alone establishes conformance. |
+
+For every ID, record changed files/settings, test date/environment/browser/assistive technology, evidence location, limitations, and assessor result. Use **open → implemented, awaiting verification → verified → assessor-confirmed**. Keep sensitive evidence private. Preserve historical audit measurements and append current results rather than rewriting original observations.
+
+## Decisions at implementation start
+
+These do not block independent page repairs:
+
+- Office: actual reference syntax, minimum/maximum amount, receipt preferences, and the Dashboard/export fields staff use.
+- Office: current editable forms/approved wording, completion assistance, PAC details, and vendor account access/contacts.
+- Ryan: live deployment/configuration, HostGator document root/access, isolated test project, supported Netlify runtime/build.
+- Office and Ryan: retain hero video with controls (default plan) or use an approved static image; decide widget replacement if providers cannot repair barriers.
+
+No website code, dependencies, credentials, payment settings, PDFs, or deployments were changed in preparing this plan.

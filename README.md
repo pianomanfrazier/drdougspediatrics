@@ -15,11 +15,12 @@ framework-free; consider templating only if repeated markup becomes a maintenanc
 problem.
 
 - [Accessibility audit and open findings](docs/accessibility-audit-2026-11-20.md)
-- [Deferred accessibility updates and Stripe migration plan](docs/site-update-plan.md)
+- [Accessibility remediation and Stripe Checkout plan](docs/site-update-plan.md)
 - [Hosting, isolated Stripe tests, and PDF deployment notes](docs/deployment.md)
 
-Implementation is deferred until the external accessibility audit report arrives
-and its findings can be reconciled with the local audit.
+The external assessment has been reconciled with the local audit in the update
+plan (December 6, 2026). The plan maps all 26 issues, payment migration,
+document/vendor work, and release checks. Implementation has not started.
 
 ## Sections
 

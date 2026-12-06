@@ -1,6 +1,6 @@
 # Dr. Doug's Pediatric Dentistry accessibility audit
 
-November 20, 2026. **Status: all findings remain open. Implementation is deferred until the external audit report is available.**
+November 20, 2026. **Historical baseline: all findings remain open.** The external report has now been reviewed; see the December 6 [reconciled remediation plan](site-update-plan.md). Implementation and new browser verification have not started. Preserve the dated evidence below until repairs are verified.
 
 See the [site update plan](site-update-plan.md) for reconciliation with the external report, the Stripe migration, and the requirement to keep the site lean and framework-free.
 
