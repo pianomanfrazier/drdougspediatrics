@@ -295,15 +295,17 @@ the following records subsequent implementation without rewriting that evidence.
 | 08 | Partial: social links and map controls have verified browser names/keyboard operation. Payment close remains open. |
 | 09 | Accordion followup: all 13 buttons now sit inside headings with panel relationships and synchronized expanded/hidden states. Keyboard operation, mutual closing, browser states, narrow layouts, and targeted scans verified locally; human screen-reader speech and assessor retest remain pending. |
 | 10 | Distinct parent-frame names verified in the accessibility tree, including five panels opened using the keyboard. Decorative background omitted from that tree. Player/widget internals and full screen-reader frame navigation remain unverified. |
+| 11 | Reflow followup: header/footer emails wrap with the full address visible; menu wraps into rows for external ADA-027. No document/menu overflow at seven widths from 320–1600 CSS pixels; keyboard, enlarged-text, and text-spacing checks pass locally. Actual browser zoom, phone, and live-embed retests remain pending. |
 | 12 | Home name now matches visible text; Tab focus and Enter navigation verified locally. |
 | 13 | Three column headers and seven day row headers are exposed by the browser; closed days are explicit in both time periods. Actual screen-reader table navigation remains pending. |
 | 14 | Award alternative verified against the actual photograph and browser name; external ADA-010's additional office/family alternatives also implemented and checked. |
 
 External ADA-025's stronger Home focus outline was also checked visually and in
 computed styles. No external finding has an assessor-confirmed closure. Motion,
-contrast, contact/menu reflow, payment, document, and vendor
-barriers remain open. The local narrow-view check still measured a 348px document
-at a 320px viewport, consistent with the previously recorded reflow problem.
+contrast, payment, document, and vendor barriers remain open. The first batch's
+narrow-view check still measured a 348px document at a 320px viewport. The later
+[reflow followup](accessibility-repairs-2026-12-06.md#reflow-followup) now measures
+320px at that width, with the full contact text visible and all menu links fitting.
 
 The [map followup](accessibility-repairs-2026-12-06.md#map-followup) also addresses
 external ADA-026 using the report's suggested phone preview: touch dragging and

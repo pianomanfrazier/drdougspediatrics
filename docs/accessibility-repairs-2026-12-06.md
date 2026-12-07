@@ -43,9 +43,10 @@ was added for these small markup/style repairs.
 - Synthetic pinch gestures did not change scale in the automation harness.
   Separate DevTools page scaling reached 2× on both pages; this is not proof of
   real-phone pinch zoom. Keep phone zoom and enlarged-layout checks pending.
-- At 320px, existing contact/menu reflow issues remain; the document still measures
+- At 320px, the initial batch left contact/menu reflow issues; the document measured
   348px wide. The hours table retains its existing horizontal scroll container for
-  two-dimensional content. This batch does not close ADA-027 or local finding 11.
+  two-dimensional content. The reflow followup below subsequently repairs ADA-027
+  and local finding 11.
 - In the initial batch, axe no longer reported the repaired parent-frame titles, social-link names,
   viewport restrictions, or Home label mismatch. Remaining first-party scan
   findings included the payment close link and map-attribution links; contrast and
@@ -97,8 +98,8 @@ Verification used the same isolated Chromium/Playwright/axe setup described abov
   incomplete results in the collapsed state and four representative expanded
   states. These are component checks, not a whole-site conformance result.
 - Checked all header widths at 320px, 375px, and 1280px and reviewed desktop and
-  narrow screenshots. No header overflow was observed. Existing contact/menu
-  reflow issues elsewhere remain open.
+  narrow screenshots. No header overflow was observed. Contact/menu reflow
+  remained open at that point and is addressed in the later followup below.
 - Text contrast is approximately 10.97:1 collapsed, 10.11:1 hovered, and 9.30:1
   expanded. The dark focus outline exceeds 13:1 against these backgrounds.
 - JavaScript syntax and whitespace checks passed. No new dependency or maintained
@@ -180,3 +181,54 @@ existing dependency versions are unchanged. Live tile availability, actual
 physical-device gestures, human screen-reader speech, the Google Maps destination,
 and independent retesting remain unverified. No payments, vendor-account changes,
 or deployments were performed.
+
+## Reflow followup
+
+December 6, 2026. **ADA-027 and local finding 11 implemented and verified locally;
+deployment, actual browser/device zoom, and assessor confirmation remain pending.**
+Requirement: WCAG 1.4.10 Reflow (AA).
+
+The current baseline reproduced a 600px-wide menu inside a 320px viewport, plus
+email text extending beyond the screen in both the header and footer. The document
+measured 348px wide despite the existing page-wide horizontal overflow hiding.
+
+The section menu now uses a wrapping flex list with centered rows. Contact links
+and their flex containers can shrink; email text wraps with a preferred break
+after the @ character and a fallback for unusually narrow space. The text and
+mailto destinations are unchanged, and contact icons retain their size.
+
+Removed the body's global overflow hiding. Hero children use their container's
+width instead of viewport width. Decorative photo/video tilts are disabled in the
+single-column layout, and desktop media receive enough padding to keep their
+rotation within the page. These changes address the actual overflow instead of
+cropping content. Data tables retain their own horizontal scroll containers.
+
+Verification used Chromium 157.0.8103.78 and Playwright 1.65.1 against local source,
+with cached public fonts/normalize/Leaflet assets. Third-party frames and map tiles
+were stubbed; Cherry, Checkout, and non-GET/HEAD requests were blocked.
+
+- Document and menu widths equal the viewport at **320, 375, 768, 1000, 1001,
+  1280, and 1600 CSS pixels**. All menu links and both email addresses' rendered
+  text fit. Checked both sides of the single-column breakpoint.
+- Tab reached all five menu links in order; Enter on FAQ navigated to its section.
+  Desktop and 320px header/menu/footer screenshots were reviewed.
+- Reserved a transparent 2px bottom border for menu links so hover/active only
+  changes its color. Checked all five links at 320px and 1280px: menu, link, and
+  following-content bounds remain identical during hover and pointer press.
+- Opening the long orthodontics accordion at 320px did not introduce overflow.
+- At 320px, the Hours table still scrolls locally to its afternoon column
+  (714px scroll width within a 320px container); it does not widen the document.
+- At a 1280px viewport with the root font size set to 200%, the document, menu,
+  and contact text fit. This checks text enlargement, not actual browser zoom.
+- At 320px, increased line height (1.5), letter spacing (0.12em), word spacing
+  (0.16em), and paragraph bottom margin (2em) did not introduce overflow.
+- Payment Plans' first-party layout also fits at 320px after the shared CSS
+  changes. The Cherry widget was excluded and remains unverified.
+
+Temporary evidence is in `/tmp/drdoug-accessibility-check/reflow-after.json` and
+associated screenshots; this record preserves the results beyond those temporary
+files. No new dependency or maintained test suite was added. This change used
+focused layout/keyboard assertions and visual review; no new axe scan was run.
+Actual 400% desktop browser zoom, phone pinch zoom/orientation, live embedded
+content, additional browsers, and independent retest remain pending. A 320 CSS
+pixel viewport tests the equivalent reflow width, not the browser's zoom control.

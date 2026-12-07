@@ -93,6 +93,18 @@ accessibility changes has not yet been confirmed in this record.
   the supplied link separately. Link text fits at 320px and 390px.
   **Retest:** real-phone scrolling/zoom and the external map destination.
 
+- [x] **ADA-027 — Keep every menu link visible on narrow or enlarged layouts.**
+  The section menu wraps into rows instead of requiring horizontal scrolling.
+  Header and footer email addresses also wrap without clipping, addressing local
+  finding 11. Removed page-wide overflow hiding and contained decorative media
+  within the page. **Requirement:** WCAG 1.4.10 Reflow (AA).
+  **Checked:** no document or menu overflow at 320, 375, 768, 1000, 1001, 1280,
+  and 1600 CSS pixels; full email text remains visible. All five menu links are
+  reachable with Tab and FAQ activates with Enter. Enlarged text and increased
+  text spacing also fit in the tested layouts; data tables retain local scrolling.
+  **Retest:** actual 400% desktop browser zoom, real-phone zoom/orientation, and
+  the deployed page with live embeds.
+
 ## Related presentation changes
 
 All three tables (Hours, Small Smiles Regular Cleanings, and Small Smiles Emergency
@@ -134,8 +146,6 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 - [ ] **ADA-013:** improve top contact-bar text contrast. Also retain the local
   audit's separate hero-title contrast finding.
 - [ ] **ADA-014:** provide a way to pause background video, or use a static image.
-- [ ] **ADA-027:** make the menu fit when zoomed. Also repair the locally recorded
-  contact-text clipping.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
   current patient PDFs, then replace the authoritative live files.
 - [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative

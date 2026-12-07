@@ -36,7 +36,6 @@
 body { 
     font-family: "Roboto", sans-serif;
     color: var(--text-dark);
-    overflow-x: hidden;
     font-size: 1.1em;
     background-color: #fff;
 }
@@ -143,6 +142,10 @@ h1 {
     /* background: rgba(255, 255, 255, 0.4); */
     text-align: left;
 }
+.top-bar > div {
+    min-width: 0;
+    max-width: 100%;
+}
 /* TOP BAR WITH PHONE, EMAIL, AND LANGUAGE */
 .top-bar a {
     display: inline-flex;
@@ -150,7 +153,15 @@ h1 {
     color: var(--text-dark);
     font-weight: 700;
     margin: 0 1em;
+    max-width: calc(100% - 2em);
     text-decoration: none;
+}
+.top-bar a span, .footer a span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.top-bar a svg, .footer a svg {
+    flex-shrink: 0;
 }
 
 /* Payment Modal */
@@ -265,7 +276,7 @@ input.error {
     flex-direction: column;
 }
 #video-container > * {
-    width: 100vw;
+    width: 100%;
 }
 #bgvid {
     position: absolute;
@@ -314,26 +325,30 @@ input.error {
 /* SITE NAVIGATION */
 nav {
     text-align: center;
-    white-space: nowrap;
-    overflow-x: auto;
     z-index: 1;
 }
 nav ul {
     list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em 0;
+    padding: 0;
 }
 nav li {
     padding: 0 1em;
-    display: inline;
 }
 nav a {
+    display: inline-block;
     text-decoration: none;
     color: var(--text-dark);
     /* color: white; */
     font-weight: 700;
     padding: 6px 8px 0 8px;
+    border-bottom: 2px solid transparent;
 }
 nav a:active, nav a:hover {
-    border-bottom: 2px solid var(--text-darkish);
+    border-bottom-color: var(--text-darkish);
 }
 #location {
     background-color: white;
@@ -363,6 +378,12 @@ nav a:active, nav a:hover {
 .section > * {
     padding: 1em;
     margin: 1em 0;
+}
+@media only screen and (min-width: 1001px) {
+    .section > .text-center {
+        /* Leave room for the decorative media rotation within the page. */
+        padding: 2em;
+    }
 }
 .products {
     display: flex;
@@ -677,7 +698,9 @@ footer {
     font-weight: 600;
 }
 .footer ul {
-
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .footer li {
     list-style-type: none;
@@ -687,6 +710,7 @@ footer {
     color: var(--text-light);
     text-decoration: none;
     display: inline-flex;
+    max-width: 100%;
     text-align: center;
     align-items: center;
     text-decoration: none;
@@ -905,4 +929,9 @@ thead th {
 }
 .rotate-left {
     transform: rotate(-7deg);
+}
+@media only screen and (max-width: 1000px) {
+    .section .rotate-right, .section .rotate-left {
+        transform: none;
+    }
 }

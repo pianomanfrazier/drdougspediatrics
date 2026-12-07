@@ -42,9 +42,10 @@ problem.
 The external assessment has been reconciled with the local audit in the update
 plan (December 6, 2026). The plan maps all 26 issues, payment migration,
 document/vendor work, and release checks. Node 24 preparation is complete, and the
-[first accessibility repair batch](docs/accessibility-repairs-2026-12-06.md) and
+[first accessibility repair batch](docs/accessibility-repairs-2026-12-06.md),
 [accordion followup](docs/accessibility-repairs-2026-12-06.md#accordion-followup),
-and [map followup](docs/accessibility-repairs-2026-12-06.md#map-followup) are
+[map followup](docs/accessibility-repairs-2026-12-06.md#map-followup), and
+[reflow followup](docs/accessibility-repairs-2026-12-06.md#reflow-followup) are
 implemented locally. Checkout migration has not started.
 
 ## Sections
