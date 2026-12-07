@@ -1,10 +1,11 @@
 # Accessibility remediation and Stripe Checkout plan
 
-Updated December 6, 2026. **Status: assessment reconciled for planning; implementation and retesting have not started. All findings remain open.**
+Updated December 6, 2026. **Status: first accessibility repair batch implemented locally; Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
 
 Node 24 preparation was subsequently completed locally on December 6; see the
-[verification record](node-24-verification.md). Accessibility repairs, the Checkout
-migration, and independent retesting remain unstarted.
+[verification record](node-24-verification.md). The first accessibility batch is
+recorded below; remaining repairs, the Checkout migration, and independent
+retesting are still pending.
 
 Address the external WCAG 2.1 AA assessment and the [November 20 local audit](accessibility-audit-2026-11-20.md) together. Replace legacy Stripe Checkout while repairing payment entry, validation, and feedback. Preserve the static single-page main site, Payment Plans page, plain HTML/CSS/JavaScript, and small Netlify functions. No frontend framework, customer portal, billing integration, or database is needed for the proposed manual reconciliation workflow.
 
@@ -29,7 +30,14 @@ The external benchmark is WCAG 2.1 AA. Retain additional local WCAG 2.2 observat
 
 ## Complete issue crosswalk
 
-All rows are **open**. “Local” means finding numbers or additional-review letters in the historical audit. Ryan owns code/deployment; the office owns document sources and vendor accounts, with technical support from Ryan.
+Maintain the [auditor handoff checklist](audit-handoff-checklist.md) alongside
+implementation so the final release can be handed over with plain-language
+changes, report IDs, WCAG mappings, and outstanding retest checks.
+
+Use the current repair status below with this crosswalk; issues not listed there
+remain **open**. “Local” means finding numbers or additional-review letters in the
+historical audit. Ryan owns code/deployment; the office owns document sources and
+vendor accounts, with technical support from Ryan.
 
 | External ID | Priority | Repair and acceptance condition | Owner / batch | Local overlap |
 | --- | --- | --- | --- | --- |
@@ -63,6 +71,23 @@ All rows are **open**. “Local” means finding numbers or additional-review le
 *The vendor section does not explicitly label its three issues. Schedule ADA-011, ADA-016, and ADA-023 as P1: this reconciles the stated 22 P1 total with the four explicitly labeled P2 items (007, 024, 025, 026). Confirm this attribution with the assessor. There are 20 first-party code issues, three document issues, and three vendor issues. ADA-004 and ADA-015 span multiple batches and need all affected controls verified before closure.*
 
 ## Reconcile differences and retain local findings
+
+### Current repair status — December 6
+
+The [first batch verification record](accessibility-repairs-2026-12-06.md) preserves
+the specific checks and limitations. These changes have not been deployed as part
+of this batch. “Verified locally” refers to the stated first-party checks, not an
+independent conformance determination or complete assistive-technology coverage.
+
+| IDs | Current status |
+| --- | --- |
+| ADA-001, ADA-002 | Zoom restrictions removed; 2× emulated page scaling checked. Actual phone pinch zoom and enlarged-layout acceptance remain pending. |
+| ADA-003 | Parent-frame names verified locally for all nine informational/reviews frames, including opened panels; decorative background excluded from the local accessibility tree. Third-party player internals remain unverified. |
+| ADA-007 | Table headers implemented, with closed days explicit in both time periods; native header roles verified locally. Screen-reader table navigation remains pending. |
+| ADA-010 | Three photo alternatives checked against the images and browser names; misleading family tooltip removed. Verified locally. |
+| ADA-021, ADA-025 | Home name, keyboard activation, and dark focus outline verified locally. |
+| ADA-004 | Partial: social links named and checked; payment close control remains open. |
+| ADA-015 | Partial: hidden back-to-top link removed from navigation and visible/activation states checked; closed payment controls remain focusable and open for repair. |
 
 - **Reflow:** the report describes general reflow positively but fails the horizontal menu. Local finding 11 also recorded clipped header/footer email text. Repair both menu wrapping and contact wrapping; remove overflow causes rather than concealing them globally.
 - **Contrast:** the top-bar repair alone does not fix the locally measured hero-title failure. Measure title, tagline, navigation, contact links, payment controls/errors, and map close icon. Use reliable backgrounds/overlays and multiple video frames. Normal text needs 4.5:1; qualifying large text and required control boundaries/icons need 3:1.
@@ -193,4 +218,6 @@ These do not block independent page repairs:
 - Ryan: live deployment/configuration, HostGator document root/access, isolated test project, supported Netlify runtime/build.
 - Office and Ryan: retain hero video with controls (default plan) or use an approved static image; decide widget replacement if providers cannot repair barriers.
 
-No website code, dependencies, credentials, payment settings, PDFs, or deployments were changed in preparing this plan.
+Initial plan preparation changed documentation only. Subsequent Node preparation
+and the first accessibility batch are recorded separately above; payment settings,
+credentials, and PDFs have not been changed by those tasks.

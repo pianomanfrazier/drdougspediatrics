@@ -12,7 +12,7 @@
 - Read [README.md](README.md) for the project overview and commands.
 - For accessibility or payment work, read [the accessibility audit](docs/accessibility-audit-2026-11-20.md) and [the site update plan](docs/site-update-plan.md).
 - For deployment or test credentials, read [the hosting notes](docs/deployment.md). The Netlify payment endpoint also supports HostGator production; isolate test endpoints and keys. Preserve manually maintained HostGator PDFs during uploads, including protection from overwrites by stale repository copies.
-- The external report is reconciled in the site update plan; implementation has not started. Do not start that backlog merely because it is documented; follow the user's current request and update the plan when work resumes.
+- The external report is reconciled in the site update plan, which also tracks repair progress. Do not start the remaining backlog merely because it is documented; follow the user's current request and update the plan as work proceeds.
 - Reconcile the external findings with the existing audit before implementing the combined work. Treat the dated audit as historical evidence and verify current behavior.
 
 ## Source and build

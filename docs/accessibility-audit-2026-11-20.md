@@ -1,6 +1,6 @@
 # Dr. Doug's Pediatric Dentistry accessibility audit
 
-November 20, 2026. **Historical baseline: all findings remain open.** The external report has now been reviewed; see the December 6 [reconciled remediation plan](site-update-plan.md). Implementation and new browser verification have not started. Preserve the dated evidence below until repairs are verified.
+November 20, 2026. **Historical baseline: preserve the dated observations and statuses below.** The external report has now been reconciled and the first repair batch implemented locally. See the [December 6 progress addendum](#december-6-progress-addendum) and [current remediation plan](site-update-plan.md) for subsequent verification and remaining work.
 
 See the [site update plan](site-update-plan.md) for reconciliation with the external report, the Stripe migration, and the requirement to keep the site lean and framework-free.
 
@@ -279,3 +279,26 @@ Pause, stop, hide: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.h
 Reflow and table exceptions: https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
 
 The November 20 audit did not change website behavior or dependencies. This repository copy preserves its findings for later work. Findings describe revision `e9f8fbe`; line numbers may move as repairs are made.
+
+## December 6 progress addendum
+
+The [first repair batch](accessibility-repairs-2026-12-06.md) was checked against
+current source and a locally rendered copy in Chromium 157 with axe-core 4.14.1.
+The original measurements and open statuses above describe the November baseline;
+the following records subsequent implementation without rewriting that evidence.
+
+| Local finding | Current repair progress |
+| --- | --- |
+| 01 | Partial: hidden back-to-top link is no longer focusable; scrolling reveals it, keyboard activation returns to the top. Closed payment controls still receive focus. |
+| 05 | Both viewport restrictions removed; 2× page scaling checked through browser emulation. Actual phone pinch zoom and full enlarged-layout checks remain pending. |
+| 08 | Partial: both social links have verified browser names and keyboard focus. Payment close and map controls remain open. |
+| 10 | Distinct parent-frame names verified in the accessibility tree, including five panels opened using the keyboard. Decorative background omitted from that tree. Player/widget internals and full screen-reader frame navigation remain unverified. |
+| 12 | Home name now matches visible text; Tab focus and Enter navigation verified locally. |
+| 13 | Three column headers and seven day row headers are exposed by the browser; closed days are explicit in both time periods. Actual screen-reader table navigation remains pending. |
+| 14 | Award alternative verified against the actual photograph and browser name; external ADA-010's additional office/family alternatives also implemented and checked. |
+
+External ADA-025's stronger Home focus outline was also checked visually and in
+computed styles. No external finding has an assessor-confirmed closure. Motion,
+contrast, contact/menu reflow, accordion state, payment, document, and vendor
+barriers remain open. The local narrow-view check still measured a 348px document
+at a 320px viewport, consistent with the previously recorded reflow problem.

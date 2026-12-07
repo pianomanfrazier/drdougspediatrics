@@ -134,6 +134,7 @@ h1 {
 }
 #btt-btn.hide {
     opacity: 0%;
+    visibility: hidden;
 }
 #btt-btn.show {
     opacity: 100%;
@@ -704,20 +705,26 @@ table {
     border-collapse: collapse;
     white-space: nowrap;
 }
-td {
+td, .hours-table tbody th {
     border-top: 1px solid var(--color-light-grey);
     padding: 0.7em;
+}
+.hours-table tbody th {
+    font-weight: inherit;
+    text-align: inherit;
 }
 tr:first-child td {
     border-bottom: 1px solid var(--color-light-grey);
 }
 thead {
-    background-color: hsl(0, 0%, 98%);
+    background-color: #edf3f3;
+    border-bottom: 1px solid var(--color-light-grey);
 }
 thead th {
     height: 3em;
+    padding: 0 0.7em;
 }
-.no-top-border td {
+.no-top-border td, .hours-table .no-top-border th {
     border-top: none;
 }
 

@@ -1,0 +1,150 @@
+# Accessibility audit handoff checklist
+
+Dr. Doug's Pediatric Dentistry · Updated December 6, 2026 · Draft for auditor retest
+
+This checklist records changes made in response to the WCAG 2.1 AA assessment.
+A checked box means the described change is implemented; it does **not** mean
+the auditor has approved the finding. Partial findings stay unchecked.
+
+Retest pages: [Home](https://drdougspediatrics.com/) and
+[Payment Plans](https://drdougspediatrics.com/payment-plans/).
+Release commit and deployment date: **add before handoff**. Deployment of the
+accessibility changes has not yet been confirmed in this record.
+
+## Changes implemented
+
+- [x] **ADA-001 — Allow visitors to enlarge the Home page.** Removed the settings
+  that restricted mobile zoom. **Requirement:** WCAG 1.4.4 Resize Text (AA).
+  **Checked:** the automated zoom restriction check passes; browser emulation
+  reached 2× page scaling. **Retest:** pinch zoom on a real phone and confirm text
+  can be enlarged to at least 200% without losing content or controls.
+
+- [x] **ADA-002 — Allow visitors to enlarge Payment Plans.** Removed the same
+  zoom restrictions from this page. **Requirement:** WCAG 1.4.4 Resize Text (AA).
+  **Checked:** the automated restriction check passes; browser emulation reached
+  2× page scaling. **Retest:** real-phone pinch zoom and enlarged content, including
+  the Cherry widget and Home link.
+
+- [x] **ADA-003 — Give videos and reviews meaningful names.** Added titles to
+  all 10 embedded frames, including those inside expandable sections. The
+  decorative background video is excluded from assistive navigation.
+  **Requirement:** WCAG 4.1.2 Name, Role, Value (A). **Checked:** browser names for
+  the nine informational/reviews frames, including five panels opened with the
+  keyboard. **Retest:** screen-reader frame navigation with the real embeds loaded.
+  The separate requirement to pause background motion remains open under ADA-014.
+
+- [x] **ADA-007 — Make the office-hours table understandable with assistive
+  technology.** Added Day, Morning, and Afternoon column headers and a day header
+  for every row. Closed days say CLOSED in both time periods. A pale header
+  background and divider make the heading row easier to distinguish visually.
+  **Requirement:** WCAG 1.3.1 Info and Relationships (A); the semantic headers
+  address the finding. **Checked:** browser header roles, desktop layout, and
+  access to the afternoon column by scrolling the table at a narrow width.
+  **Retest:** screen-reader cell navigation announces the correct day/time period.
+
+- [x] **ADA-010 — Describe the three informative photographs.** Added text
+  descriptions for the 2020 award certificate, office building, and family photo.
+  Removed the family photo's incorrect tooltip. **Requirement:** WCAG 1.1.1
+  Non-text Content (A). **Checked:** descriptions against the actual photographs
+  and the names exposed by the browser. **Retest:** the descriptions convey the
+  intended information with a screen reader; decorative photos remain decorative.
+
+- [x] **ADA-021 — Make the Home link's spoken name match its visible text.**
+  The Payment Plans link is now named Home. **Requirement:** WCAG 2.5.3 Label in
+  Name (A). **Checked:** browser name, Tab focus, and Enter navigation.
+  **Retest:** screen reader announces Home and voice control can identify the link
+  using its visible label.
+
+- [x] **ADA-025 — Make keyboard focus on Home easier to see.** Replaced the
+  faint outline with a solid dark outline. **Requirement:** WCAG 1.4.11 Non-text
+  Contrast (AA). **Checked:** visible keyboard focus at desktop and narrow widths;
+  approximately 17.4:1 outline contrast against the rendered white background.
+  **Retest:** the focus indicator remains clearly visible on the deployed page.
+
+## Related presentation changes
+
+All three tables (Hours, Small Smiles Regular Cleanings, and Small Smiles Emergency
+Appointments) share the pale header background, divider, and heading padding.
+This is a visual consistency change; it does not close an additional report
+finding. Pricing and office hours are unchanged.
+
+## Findings partially addressed
+
+- [ ] **ADA-004 — Give icon controls meaningful names.** Facebook and Instagram
+  links now have names, and their decorative icons no longer add unnecessary
+  announcements. Browser names and keyboard navigation were checked.
+  **Still open:** the payment popup's close control needs a name and appropriate
+  button behavior. **Requirements:** WCAG 2.4.4 Link Purpose (In Context) (A) and
+  4.1.2 Name, Role, Value (A). **Retest:** identify and operate both social links
+  and the payment close control without relying on their appearance.
+
+- [ ] **ADA-015 — Keep invisible controls out of keyboard navigation.** The
+  back-to-top link is now unavailable while hidden. After scrolling, it becomes
+  visible and usable; Enter returns to the top. These states were checked with
+  keyboard actions. **Still open:** the closed payment popup's controls remain
+  keyboard stops. **Requirement:** WCAG 2.4.7 Focus Visible (AA).
+  **Retest:** fresh-page Tab navigation never lands on an invisible control,
+  including after closing the payment popup.
+
+## Remaining report findings
+
+These items have not been implemented yet. Add a plain-language change summary,
+the report's WCAG mapping, and retest evidence as each is completed. The
+[remediation plan](site-update-plan.md) contains the detailed work scope.
+
+- [ ] **ADA-006:** expose accordion headings and expanded/collapsed state.
+- [ ] **ADA-008, ADA-009, ADA-012, ADA-017, ADA-022:** complete payment popup,
+  instructions, error messages, focus behavior, and control contrast alongside
+  the Checkout upgrade.
+- [ ] **ADA-013:** improve top contact-bar text contrast. Also retain the local
+  audit's separate hero-title contrast finding.
+- [ ] **ADA-014:** provide a way to pause background video, or use a static image.
+- [ ] **ADA-024, ADA-026:** name map controls and provide a usable single-pointer
+  location experience.
+- [ ] **ADA-027:** make the menu fit when zoomed. Also repair the locally recorded
+  contact-text clipping.
+- [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
+  current patient PDFs, then replace the authoritative live files.
+- [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative
+  treatment and invisible keyboard focus.
+- [ ] **ADA-023 — OperaDDS:** correct rating, badge, and review-date contrast.
+
+The checklist covers all 26 report IDs. There is no ADA-005 in the assessment.
+The payment result/status-message and Checkout return/cancel recommendations must
+also be verified when the new payment flow is implemented; they are not additional
+numbered findings in this report.
+
+## Before auditor retest
+
+- [ ] Fill in the release commit, deployment date, and exact URLs to retest.
+- [ ] Confirm the intended release is live and repeat checks on that version.
+- [ ] Complete real-phone zoom and desktop enlargement/reflow checks.
+- [ ] Complete screen-reader and keyboard checks, including open/closed panels,
+  payment errors, closing/restoring focus, and payment results.
+- [ ] Verify completed payment scenarios in an isolated Stripe test environment;
+  record how the auditor can review that flow without making live payments.
+- [ ] Finish PDF checks with PAC and manual reading/structure review.
+- [ ] Retest the real Cherry, OperaDDS, and video content; record any remaining
+  provider limitations or approved replacements.
+- [ ] Confirm the auditor's result for each ID and record any remaining actions.
+
+## Verification notes and supporting records
+
+Current local checks used Chromium 157 and axe-core 4.14.1, browser keyboard
+actions, accessibility-tree inspection, and visual review. Real-phone pinch zoom,
+human screen-reader/voice-control checks, and independent retesting are pending.
+Synthetic pinch gestures did not establish a pass; 2× DevTools page scaling is
+not equivalent to real-phone pinch zoom.
+
+Third-party frame contents were excluded from the local checks, and Cherry and
+Stripe Checkout were blocked. Local scan results therefore do not verify vendor
+accessibility or payment processing. No finding has auditor-confirmed closure.
+
+- [First batch changes and detailed verification](accessibility-repairs-2026-12-06.md)
+- [Complete remediation plan and responsibilities](site-update-plan.md)
+- [Historical local accessibility audit](accessibility-audit-2026-11-20.md)
+
+Node 24 and compatible build-dependency updates are recorded separately in the
+[runtime verification record](node-24-verification.md). They support maintenance
+and testing but do not close an accessibility finding or complete the Stripe
+Checkout migration.

@@ -36,12 +36,14 @@ problem.
 
 - [Accessibility audit and open findings](docs/accessibility-audit-2026-11-20.md)
 - [Accessibility remediation and Stripe Checkout plan](docs/site-update-plan.md)
+- [Auditor handoff checklist](docs/audit-handoff-checklist.md)
 - [Hosting, isolated Stripe tests, and PDF deployment notes](docs/deployment.md)
 
 The external assessment has been reconciled with the local audit in the update
 plan (December 6, 2026). The plan maps all 26 issues, payment migration,
-document/vendor work, and release checks. Node 24 preparation is complete locally;
-accessibility and Checkout implementation have not started.
+document/vendor work, and release checks. Node 24 preparation is complete, and the
+[first accessibility repair batch](docs/accessibility-repairs-2026-12-06.md) is
+implemented locally. Checkout migration has not started.
 
 ## Sections
 
