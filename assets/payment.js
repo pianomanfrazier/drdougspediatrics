@@ -69,7 +69,7 @@ const handler = (invoiceNumber, invoiceAmount) => StripeCheckout.configure({
 });
 
 $modalBtn.addEventListener('click', () => {
-  $paymentModal.classList.add('active');
+  $paymentModal.showModal();
 });
 
 $invoiceNumber.addEventListener('input', (evt) => {
@@ -81,8 +81,23 @@ $invoiceAmount.addEventListener('input', (evt) => {
   const value = evt.target.value;
   amount = value;
 })
+$paymentModal.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const controls = [...$paymentModal.querySelectorAll('button, input, a[href], [tabindex]')]
+    .filter(control => control.tabIndex >= 0 && !control.disabled && control.getClientRects().length);
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
 $closeBtn.addEventListener('click', () => {
-  $paymentModal.classList.remove('active');
+  $paymentModal.close();
 });
 
 $paymentButton.addEventListener('click', () => {
@@ -91,7 +106,7 @@ $paymentButton.addEventListener('click', () => {
     $invoiceAmount.classList.remove('error');
     $invoiceNumber.classList.remove('error');
 
-    $paymentModal.classList.remove('active');
+    $paymentModal.close();
 
     const fmtAmount = parseInt(amount.replace('.', ''))
     handler(invoiceNumber, fmtAmount).open({

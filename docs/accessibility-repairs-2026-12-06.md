@@ -336,7 +336,8 @@ the subtle control an opaque light surface.
 
 This supports WCAG 2.4.7 Focus Visible (AA) and 1.4.11 Non-text Contrast (AA).
 It supersedes component-specific offsets described in earlier dated checks.
-It does not repair the still-open hidden-payment controls or vendor internals.
+At that point hidden-payment controls and vendor internals remained open; the
+payment-dialog followup below subsequently repairs the hidden-payment controls.
 
 Local Chromium/Playwright checks verified matching computed focus color, width,
 offset, and backing on contact links, video control, quick links, section menu,
@@ -347,3 +348,66 @@ no vendor/payment interactions were verified. Temporary evidence is under
 /tmp/drdoug-accessibility-check/uniform-focus.cjs and related screenshots.
 Real-device, additional-browser, assistive-technology, and deployed retests remain
 pending. Whitespace checks passed; no dependency or maintained test suite added.
+
+## Payment-dialog followup
+
+December 6, 2026. **ADA-017 and the remaining portions of ADA-004/ADA-015
+implemented and verified locally; independent retest and deployment pending.**
+Supports WCAG 2.4.3 Focus Order (A), 2.4.7 Focus Visible (AA), and 4.1.2 Name,
+Role, Value (A). ADA-022 is partially addressed by the new close control;
+input/error boundaries remain open.
+
+Replaced the opacity-hidden overlay with a native dialog named by a visible
+Make a Payment heading. Make a Payment is now a native button, supporting Enter
+and Space without fragment navigation. The named Close payment dialog button
+has a dark × glyph and a 32px target. Decorative control icons are hidden from
+assistive technology. Closed dialog controls are absent from navigation.
+
+The account reference receives initial focus. Native modal behavior makes the
+background inert and restores trigger focus when closing via Escape or Close.
+A small Tab/Shift+Tab boundary handler keeps traversal inside the dialog rather
+than visiting browser chrome between the last and first controls. The dialog
+has a bounded width/height and internal scrolling for narrow/enlarged layouts.
+No asynchronous focus-restoration handler competes with the legacy Stripe popup.
+
+At Ryan's request, shared focus styling was softened to a **2px muted-teal
+#448989 ring with zero offset**. It touches the element border, with a 1px white
+outer edge for contrasting backgrounds, and no white inner gap. Field labels
+have 0.35rem bottom spacing. This supersedes the earlier black-ring styles.
+Teal-to-white contrast is approximately 4.05:1. All 23 component/viewport focus
+checks passed again, including map controls and Payment Plans Home.
+
+Verification used local Chromium 157, Playwright 1.65.1, and axe-core 4.14.1 with
+cached public assets, stubbed third-party content, and blocked non-GET/HEAD traffic:
+
+- At 320px and 1280px, verified named native dialog, initial account focus,
+  rejected background focus, repeated forward/reverse Tab containment, Enter/Space
+  opening, Escape/Close restoration, and closed controls rejecting focus.
+- Targeted aria-dialog-name, button-name, label, and aria-hidden-focus checks
+  returned no violations while open at both widths. This is not a full scan or
+  a pass for the remaining payment validation/contrast findings.
+- Reviewed normal desktop and enlarged narrow screenshots. At 320px with root
+  text sizing at 200%, the dialog remains within the viewport, has no horizontal
+  overflow, and scrolls vertically. This is not actual browser zoom verification.
+- Mocked legacy Checkout using a synthetic leading-zero reference and amount;
+  verified the unchanged 1234-cent conversion and reference description, dialog
+  closure, and no delayed focus theft from mocked Checkout. No token callback,
+  payment endpoint, live payment, or financing application was invoked.
+- JavaScript syntax and whitespace checks passed. No backend, SDK, dependency,
+  credentials, or payment validation/result handling changed. No maintained test
+  suite added; temporary checks/screenshots are under
+  /tmp/drdoug-accessibility-check/payment-dialog.cjs and uniform-focus.cjs.
+
+The existing Stripe integration, color-only errors, input-boundary contrast,
+format instructions, and broken result handling remain migration work. The title
+and tagline remain unchanged and deferred. Actual browser zoom/software keyboards,
+real screen-reader speech, additional browsers/devices, actual Stripe test-mode
+handoff, and independent retesting remain pending.
+
+### Final focus color adjustment
+
+Ryan selected #448989 with a 4px outline, zero offset, and no box shadow.
+This supersedes the 2px ring/white-edge treatment above. The lighter #7ac6c6
+was rejected after contrast checks. The selected teal measures 4.05:1 on white,
+3.72:1 on the dialog, 3.06:1 on expanded accordion headers, and 3.04:1 on the
+footer. Video/map imagery requires separate verification without the backing.

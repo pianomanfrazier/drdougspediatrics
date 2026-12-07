@@ -289,11 +289,11 @@ the following records subsequent implementation without rewriting that evidence.
 
 | Local finding | Current repair progress |
 | --- | --- |
-| 01 | Partial: hidden back-to-top link is no longer focusable; scrolling reveals it, keyboard activation returns to the top. Closed payment controls still receive focus. |
+| 01, 02 | Native payment dialog now hides closed controls, names its context, focuses the account field, makes the background inert, contains forward/reverse Tab navigation, and restores trigger focus on Escape/Close. Verified locally alongside the earlier back-to-top repair; real assistive-technology/device and Stripe test-mode checks pending. |
 | 05 | Both viewport restrictions removed; 2× page scaling checked through browser emulation. Actual phone pinch zoom and full enlarged-layout checks remain pending. |
 | 06 | Partial: map close icon and contact-bar contrast repaired locally. The contact backing alone provides at least 5.05:1 text contrast; darkest rendered test measured 7.66:1. Title/tagline changes reverted and their contrast repair deferred at Ryan's request. Payment-control contrast, live-video, and independent retests remain open. |
 | 07 | Background-video control implemented locally: Pause stops/removes the player, Play restarts it, and reduced-motion/no-JavaScript visitors get the static photo. Keyboard, focus, narrow placement, and preference checks passed with playback stubbed. Live Vimeo/device and independent retests remain pending. |
-| 08 | Partial: social links and map controls have verified browser names/keyboard operation. Payment close remains open. |
+| 08 | Social/map names and operation retained; native payment close button now named and verified with keyboard and targeted scans. Independent/assistive-technology retests pending. |
 | 09 | Accordion followup: all 13 buttons now sit inside headings with panel relationships and synchronized expanded/hidden states. Keyboard operation, mutual closing, browser states, narrow layouts, and targeted scans verified locally; human screen-reader speech and assessor retest remain pending. |
 | 10 | Distinct parent-frame names verified in the accessibility tree, including five panels opened using the keyboard. Decorative background omitted from that tree. Player/widget internals and full screen-reader frame navigation remain unverified. |
 | 11 | Reflow followup: header/footer emails wrap with the full address visible; menu wraps into rows for external ADA-027. No document/menu overflow at seven widths from 320–1600 CSS pixels; keyboard, enlarged-text, and text-spacing checks pass locally. Actual browser zoom, phone, and live-embed retests remain pending. |

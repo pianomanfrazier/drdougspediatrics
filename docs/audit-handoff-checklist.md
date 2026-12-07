@@ -33,6 +33,13 @@ accessibility changes has not yet been confirmed in this record.
   keyboard. **Retest:** screen-reader frame navigation with the real embeds loaded.
   The background-motion control is recorded separately under ADA-014.
 
+- [x] **ADA-004 — Give icon controls meaningful names.** Social links retain
+  their names, and the payment close control is now a native button named Close
+  payment dialog. Decorative button icons are excluded from announcements.
+  **Requirements:** WCAG 2.4.4 Link Purpose (In Context) (A) and 4.1.2 Name, Role,
+  Value (A). **Checked:** browser names, targeted scans, and keyboard operation.
+  **Retest:** screen-reader identification and operation of social/close controls.
+
 - [x] **ADA-006 — Make accordion headings and open/closed state understandable.**
   Each of the 13 buttons now sits inside a heading and identifies the content it
   controls. Opening or closing a section updates its expanded state and hides
@@ -84,6 +91,23 @@ accessibility changes has not yet been confirmed in this record.
   desktop/phone placement, preference changes, and initial reduced-motion load.
   **Retest:** actual Vimeo playback, real devices, screen readers, and deployment.
 
+- [x] **ADA-015 — Keep invisible controls out of keyboard navigation.** Closed
+  payment controls are now hidden by the native dialog; they cannot receive focus.
+  The earlier back-to-top repair is retained. **Requirement:** WCAG 2.4.7 Focus
+  Visible (AA). **Checked:** hidden controls reject focus; closing restores visible
+  trigger focus. **Retest:** fresh-load and post-close keyboard navigation on the
+  deployed page, including the actual Stripe flow.
+
+- [x] **ADA-017 — Make the payment popup a usable modal dialog.** Added a named
+  native dialog and a native Make a Payment trigger. Account reference receives
+  initial focus, Tab/Shift+Tab wrap inside, background controls are inert, and
+  Escape/Close restore trigger focus. The dialog scrolls within a narrow viewport.
+  **Supports:** WCAG 2.4.3 Focus Order (A) and 4.1.2 Name, Role, Value (A).
+  **Checked:** keyboard behavior, native dialog name, 320px/desktop layouts, root
+  text enlargement, and mocked legacy Stripe handoff without sending a payment.
+  **Retest:** screen-reader announcements, real device/zoom, and isolated Stripe
+  test-mode handoff. Field instructions/errors remain separate open findings.
+
 - [x] **ADA-021 — Make the Home link's spoken name match its visible text.**
   The Payment Plans link is now named Home. **Requirement:** WCAG 2.5.3 Label in
   Name (A). **Checked:** browser name, Tab focus, and Enter navigation.
@@ -101,9 +125,9 @@ accessibility changes has not yet been confirmed in this record.
   contrast on white. **Retest:** screen-reader operation and the actual live map.
 
 - [x] **ADA-025 — Make keyboard focus on Home easier to see.** Replaced the
-  faint outline with a solid dark outline. **Requirement:** WCAG 1.4.11 Non-text
-  Contrast (AA). **Checked:** visible keyboard focus at desktop and narrow widths;
-  approximately 17.4:1 outline contrast against the rendered white background.
+  faint outline with the shared muted-teal focus ring. **Requirement:** WCAG 1.4.11
+  Non-text Contrast (AA). **Checked:** visible focus at desktop and narrow widths;
+  approximately 4.05:1 ring contrast against a white background.
   **Retest:** the focus indicator remains clearly visible on the deployed page.
 
 - [x] **ADA-026 — Remove the need for complex gestures on the phone map.**
@@ -132,10 +156,11 @@ accessibility changes has not yet been confirmed in this record.
 ## Related presentation changes
 
 Keyboard focus now uses one shared style across site-owned links, buttons, inputs,
-accordions, map controls, and Payment Plans Home: a 3px dark ring, 2px offset, and
-white backing. This supersedes earlier component-specific offsets in this record.
-It supports WCAG 2.4.7 Focus Visible (AA) and 1.4.11 Non-text Contrast (AA), without
-closing the remaining hidden-payment focus issue. Vendor frame contents retain
+accordions, map controls, and Payment Plans Home: a 4px muted-teal (#448989) ring
+flush with the element, with no shadow or white gap. Solid-background contrast
+checks pass; video/map imagery still needs verification. This supersedes earlier
+focus styles.
+It supports WCAG 2.4.7 Focus Visible (AA) and 1.4.11 Non-text Contrast (AA), with the native-dialog repair now also removing hidden payment focus stops. Vendor frame contents retain
 their own styles.
 
 All three tables (Hours, Small Smiles Regular Cleanings, and Small Smiles Emergency
@@ -153,21 +178,10 @@ the contact-bar repair under ADA-013 is retained.
 
 ## Findings partially addressed
 
-- [ ] **ADA-004 — Give icon controls meaningful names.** Facebook and Instagram
-  links now have names, and their decorative icons no longer add unnecessary
-  announcements. Browser names and keyboard navigation were checked.
-  **Still open:** the payment popup's close control needs a name and appropriate
-  button behavior. **Requirements:** WCAG 2.4.4 Link Purpose (In Context) (A) and
-  4.1.2 Name, Role, Value (A). **Retest:** identify and operate both social links
-  and the payment close control without relying on their appearance.
-
-- [ ] **ADA-015 — Keep invisible controls out of keyboard navigation.** The
-  back-to-top link is now unavailable while hidden. After scrolling, it becomes
-  visible and usable; Enter returns to the top. These states were checked with
-  keyboard actions. **Still open:** the closed payment popup's controls remain
-  keyboard stops. **Requirement:** WCAG 2.4.7 Focus Visible (AA).
-  **Retest:** fresh-page Tab navigation never lands on an invisible control,
-  including after closing the payment popup.
+- [ ] **ADA-022 — Strengthen payment control contrast.** The payment close button
+  now has a dark icon on the light dialog surface, a larger target, and the shared
+  keyboard focus ring. **Still open:** input boundaries and error-state contrast
+  need repair. **Requirement:** WCAG 1.4.11 Non-text Contrast (AA).
 
 ## Remaining report findings
 
@@ -175,9 +189,8 @@ These items have not been implemented yet. Add a plain-language change summary,
 the report's WCAG mapping, and retest evidence as each is completed. The
 [remediation plan](site-update-plan.md) contains the detailed work scope.
 
-- [ ] **ADA-008, ADA-009, ADA-012, ADA-017, ADA-022:** complete payment popup,
-  instructions, error messages, focus behavior, and control contrast alongside
-  the Checkout upgrade.
+- [ ] **ADA-008, ADA-009, ADA-012:** complete payment field instructions and
+  accessible validation/error feedback alongside the Checkout upgrade.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
   current patient PDFs, then replace the authoritative live files.
 - [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative

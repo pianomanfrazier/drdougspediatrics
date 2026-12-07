@@ -1,6 +1,6 @@
 # Accessibility remediation and Stripe Checkout plan
 
-Updated December 6, 2026. **Status: first accessibility repair batch, accordion, map, reflow, and contact-bar contrast followups implemented locally; title/tagline contrast deferred at Ryan's request. Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
+Updated December 6, 2026. **Status: first accessibility repair batch, accordion, map, reflow, and contact-bar contrast, motion, uniform focus, and payment-dialog followups implemented locally; title/tagline contrast deferred at Ryan's request. Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
 
 Node 24 preparation was subsequently completed locally on December 6; see the
 [verification record](node-24-verification.md). Accessibility repair progress is
@@ -91,8 +91,9 @@ independent conformance determination or complete assistive-technology coverage.
 | ADA-021, ADA-025 | Home name, keyboard activation, and dark focus outline verified locally. |
 | ADA-024, ADA-026 | Map names, native popup close button, focus restoration/indicators, zoom, touch gesture removal, and the office-provided Google Maps link verified locally, including touch emulation and narrow layouts. Desktop mouse dragging is retained. Real-device/screen-reader, live-tile, and external-destination retests remain pending. |
 | ADA-027; local 11 | Menu and header/footer email wrapping verified locally from 320–1600 CSS pixels, with no document/menu overflow. Removed global overflow hiding and accommodated rotated media. Keyboard navigation, 200% root text sizing, and increased text spacing checked. Actual browser zoom, real-phone, and live-embed retests remain pending. |
-| ADA-004 | Partial: social links named and checked; payment close control remains open. |
-| ADA-015 | Partial: hidden back-to-top link removed from navigation and visible/activation states checked; closed payment controls remain focusable and open for repair. |
+| ADA-004 | Social links and native payment close button named; decorative control icons hidden. Browser names, keyboard behavior, and focused scans verified locally; screen-reader/live retest pending. |
+| ADA-015, ADA-017 | Native named dialog, initial account focus, background inertness, forward/reverse focus containment, Escape/Close restoration, and closed-control hiding verified locally. Legacy Stripe handoff mocked only; actual test-mode, screen-reader, and device checks pending. |
+| ADA-022 | Partial: dark native close control and shared focus ring implemented; input/error boundaries remain open. |
 
 - **Reflow:** the report describes general reflow positively but fails the horizontal menu. Local finding 11 also recorded clipped header/footer email text. The [reflow followup](accessibility-repairs-2026-12-06.md#reflow-followup) repairs both and removes global overflow hiding. Retain actual browser-zoom and device checks before closure.
 - **Contrast:** the [contrast followup](accessibility-repairs-2026-12-06.md#contrast-followup) repairs the reported contact bar. Title/tagline changes were reverted and their local contrast repair deferred at Ryan's request. Payment controls/errors and vendor contrast also remain open; retain live-page checks across video frames and viewports. Normal text needs 4.5:1; qualifying large text and required control boundaries/icons need 3:1.

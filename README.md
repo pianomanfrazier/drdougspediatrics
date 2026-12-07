@@ -45,9 +45,10 @@ document/vendor work, and release checks. Node 24 preparation is complete, and t
 [first accessibility repair batch](docs/accessibility-repairs-2026-12-06.md),
 [accordion followup](docs/accessibility-repairs-2026-12-06.md#accordion-followup),
 [map followup](docs/accessibility-repairs-2026-12-06.md#map-followup),
-[reflow followup](docs/accessibility-repairs-2026-12-06.md#reflow-followup), and
-[contrast followup](docs/accessibility-repairs-2026-12-06.md#contrast-followup), and
-[background-video followup](docs/accessibility-repairs-2026-12-06.md#background-video-followup) are
+[reflow followup](docs/accessibility-repairs-2026-12-06.md#reflow-followup),
+[contrast followup](docs/accessibility-repairs-2026-12-06.md#contrast-followup),
+[background-video followup](docs/accessibility-repairs-2026-12-06.md#background-video-followup), and
+[payment-dialog followup](docs/accessibility-repairs-2026-12-06.md#payment-dialog-followup) are
 implemented locally. Title/tagline contrast work is deferred. Checkout migration
 has not started.
 
