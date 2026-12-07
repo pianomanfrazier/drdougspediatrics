@@ -1,3 +1,8 @@
 [build]
     command = "npm run lambda-build"
     functions = "lambda"
+
+[build.environment]
+    # Keep this in sync with .nvmrc. Function runtime follows the build's
+    # supported Node major unless overridden in Netlify's account settings.
+    NODE_VERSION = "24.18.1"

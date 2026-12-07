@@ -2,6 +2,16 @@
 
 Recorded November 20, 2026. **Status: documentation only. Test credentials, deployment automation, and hosting changes have not been configured.**
 
+December 6 update: Node 24.18.1 is now pinned in `.nvmrc` and
+`netlify.toml` (`build.environment.NODE_VERSION`), with a `24.x` engine requirement
+in `package.json`. Local install/build/server checks passed; no remote settings or
+deployments were changed. See the [verification record](node-24-verification.md).
+Netlify normally selects the function runtime from the supported build Node major.
+Before deploying, inspect any account-level `AWS_LAMBDA_JS_RUNTIME` override and
+confirm Node 24 in an isolated deployment. That override is supported through the
+UI/CLI/API, **not** `netlify.toml`; the repository build pin does not override it.
+See [Netlify runtime configuration](https://docs.netlify.com/build/functions/configuration/#nodejs-version-for-runtime).
+
 The main website is manually uploaded to HostGator, where the office also keeps its email. The staging frontend is at [drdoug.netlify.app](https://drdoug.netlify.app/). PDFs are also uploaded manually, and newer versions may exist only on HostGator. Preserve this arrangement while preparing the [planned site updates](site-update-plan.md).
 
 ## The Netlify payment endpoint is a production dependency

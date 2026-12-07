@@ -2,6 +2,10 @@
 
 Updated December 6, 2026. **Status: assessment reconciled for planning; implementation and retesting have not started. All findings remain open.**
 
+Node 24 preparation was subsequently completed locally on December 6; see the
+[verification record](node-24-verification.md). Accessibility repairs, the Checkout
+migration, and independent retesting remain unstarted.
+
 Address the external WCAG 2.1 AA assessment and the [November 20 local audit](accessibility-audit-2026-11-20.md) together. Replace legacy Stripe Checkout while repairing payment entry, validation, and feedback. Preserve the static single-page main site, Payment Plans page, plain HTML/CSS/JavaScript, and small Netlify functions. No frontend framework, customer portal, billing integration, or database is needed for the proposed manual reconciliation workflow.
 
 ## Assessment scope and evidence
@@ -118,7 +122,14 @@ Staff continue applying verified Stripe payments manually. The return page confi
 
 Official sources checked December 6, 2026 list API **`2026-11-18.endive`** and stable **`stripe-node` 23.2.0**. Pin the tested API explicitly and lock the selected SDK; recheck releases/changelogs when implementation begins. Do not change the account-wide default API solely for this migration. Sources: [API versioning](https://docs.stripe.com/api/versioning), [SDK release](https://github.com/stripe/stripe-node/releases/tag/v23.2.0).
 
-The SDK declares Node **20 or newer**; this workspace runs **18.18.0**, and the repository has no explicit Node runtime pin. Select an actively supported LTS available in Netlify for both build/functions, then verify SDK and existing `netlify-lambda` compatibility. Preserve the existing function build if compatible; otherwise make the smallest necessary backend packaging change. No frontend pipeline is needed. Source: [SDK runtime requirement](https://github.com/stripe/stripe-node/blob/v23.2.0/package.json).
+The SDK declares Node **20 or newer**. The Node preparation task has now pinned
+**24.18.1** for local development and Netlify builds, and verified the existing
+function build after compatible tooling/security updates. The deployed function
+runtime remains to be checked. The installed Stripe SDK is still **11.5.0**;
+testing the new SDK and Checkout integration remains migration work. The legacy
+build tooling also has remaining advisories; plan its replacement as a focused
+follow-up rather than treating the dependency audit as clean. No frontend pipeline
+is needed. Source: [SDK runtime requirement](https://github.com/stripe/stripe-node/blob/v23.2.0/package.json).
 
 Edit `lambda-src/`, update package/lockfile and runtime configuration as needed, and regenerate `lambda/` with the supported build; never hand-edit bundled functions. Likely frontend changes are payment markup in `index.html`, `assets/payment.js`, and focused shared CSS. Add only the small server helpers actually required.
 

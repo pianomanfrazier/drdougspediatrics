@@ -4,6 +4,26 @@ This is a super simple static one page website.
 
 To run it for development use something like the live html server in VSCode. Or just open the html page with your file explorer.
 
+## Development
+
+Use the Node 24 release pinned in `.nvmrc` (currently 24.18.1):
+
+```sh
+nvm install
+nvm use
+npm ci
+npm run lambda-build
+```
+
+Serve the static pages with `python3 -m http.server 8000` or a similar local
+server. `npm run lambda-serve` builds, watches, and serves functions on port 9000.
+The current frontend points to the live payment endpoint; use the
+[isolated payment test setup](docs/deployment.md) before exercising checkout.
+
+`npm test` remains an intentionally failing placeholder. See the
+[Node 24 verification record](docs/node-24-verification.md) for checks performed,
+remaining dependency advisories, and Netlify runtime limitations.
+
 ## Netlify Lambda
 
 There are a couple of small lambda functions to process stripe online payments.
@@ -20,7 +40,8 @@ problem.
 
 The external assessment has been reconciled with the local audit in the update
 plan (December 6, 2026). The plan maps all 26 issues, payment migration,
-document/vendor work, and release checks. Implementation has not started.
+document/vendor work, and release checks. Node 24 preparation is complete locally;
+accessibility and Checkout implementation have not started.
 
 ## Sections
 
