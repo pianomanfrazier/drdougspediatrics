@@ -1,6 +1,6 @@
 # Accessibility remediation and Stripe Checkout plan
 
-Updated December 6, 2026. **Status: first accessibility repair batch and accordion followup implemented locally; Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
+Updated December 6, 2026. **Status: first accessibility repair batch, accordion, and map followups implemented locally; Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
 
 Node 24 preparation was subsequently completed locally on December 6; see the
 [verification record](node-24-verification.md). Accessibility repair progress is
@@ -87,6 +87,7 @@ independent conformance determination or complete assistive-technology coverage.
 | ADA-007 | Table headers implemented, with closed days explicit in both time periods; native header roles verified locally. Screen-reader table navigation remains pending. |
 | ADA-010 | Three photo alternatives checked against the images and browser names; misleading family tooltip removed. Verified locally. |
 | ADA-021, ADA-025 | Home name, keyboard activation, and dark focus outline verified locally. |
+| ADA-024, ADA-026 | Map names, native popup close button, focus restoration/indicators, zoom, touch gesture removal, and the office-provided Google Maps link verified locally, including touch emulation and narrow layouts. Desktop mouse dragging is retained. Real-device/screen-reader, live-tile, and external-destination retests remain pending. |
 | ADA-004 | Partial: social links named and checked; payment close control remains open. |
 | ADA-015 | Partial: hidden back-to-top link removed from navigation and visible/activation states checked; closed payment controls remain focusable and open for repair. |
 

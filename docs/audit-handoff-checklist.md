@@ -66,11 +66,32 @@ accessibility changes has not yet been confirmed in this record.
   **Retest:** screen reader announces Home and voice control can identify the link
   using its visible label.
 
+- [x] **ADA-024 — Make map controls identifiable and usable.** Named the office
+  marker and map region. Replaced the popup's unnamed close link with a dark,
+  named button. The marker exposes whether details are open; Enter/Space opens
+  them, and closing with the button or Escape returns focus to the marker.
+  **Requirements:** WCAG 4.1.2 Name, Role, Value (A) and 2.4.4 Link Purpose
+  (In Context) (A), as mapped in the report. Close-icon contrast also addresses
+  the local 1.4.11 Non-text Contrast (AA) observation. **Checked:** browser names,
+  keyboard behavior, visible focus, and the close icon's approximately 12.3:1
+  contrast on white. **Retest:** screen-reader operation and the actual live map.
+
 - [x] **ADA-025 — Make keyboard focus on Home easier to see.** Replaced the
   faint outline with a solid dark outline. **Requirement:** WCAG 1.4.11 Non-text
   Contrast (AA). **Checked:** visible keyboard focus at desktop and narrow widths;
   approximately 17.4:1 outline contrast against the rendered white background.
   **Retest:** the focus indicator remains clearly visible on the deployed page.
+
+- [x] **ADA-026 — Remove the need for complex gestures on the phone map.**
+  Following the report's suggested approach, touch devices show the office preview
+  without map dragging or two-finger map gestures. Zoom buttons remain available.
+  An Open in Google Maps link uses the office-provided destination for exploring
+  the area in a separate tab, with a visible new-tab notice. Desktop mouse dragging
+  remains available. **Requirement:** WCAG 2.5.1 Pointer Gestures (A).
+  **Checked:** touch gesture handlers are disabled, a one-finger swipe scrolls the
+  page without moving the map, zoom works, and keyboard/touch activation opens
+  the supplied link separately. Link text fits at 320px and 390px.
+  **Retest:** real-phone scrolling/zoom and the external map destination.
 
 ## Related presentation changes
 
@@ -78,6 +99,10 @@ All three tables (Hours, Small Smiles Regular Cleanings, and Small Smiles Emerge
 Appointments) share the pale header background, divider, and heading padding.
 This is a visual consistency change; it does not close an additional report
 finding. Pricing and office hours are unchanged.
+
+Map attribution links are now underlined so their purpose does not depend on color
+alone. This addresses a supplemental local scan observation under WCAG 1.4.1 Use
+of Color (A), rather than an additional numbered report finding.
 
 ## Findings partially addressed
 
@@ -109,8 +134,6 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 - [ ] **ADA-013:** improve top contact-bar text contrast. Also retain the local
   audit's separate hero-title contrast finding.
 - [ ] **ADA-014:** provide a way to pause background video, or use a static image.
-- [ ] **ADA-024, ADA-026:** name map controls and provide a usable single-pointer
-  location experience.
 - [ ] **ADA-027:** make the menu fit when zoomed. Also repair the locally recorded
   contact-text clipping.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three

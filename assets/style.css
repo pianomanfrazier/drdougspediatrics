@@ -379,6 +379,40 @@ nav a:active, nav a:hover {
     min-width: 100px;
     min-height: 300px;
 }
+#mapid .map-popup-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--text-dark);
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+}
+#mapid .leaflet-popup-content {
+    margin-right: 42px;
+}
+#mapid .map-popup-close:hover {
+    background: #edf3f3;
+}
+#mapid:focus-visible,
+#mapid a:focus-visible,
+#mapid button:focus-visible,
+#mapid .leaflet-marker-icon:focus-visible {
+    /* Leaflet 1.7.1 can set outline:none inline after pointer interaction. */
+    outline: 3px solid #1a1a1a !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #fff;
+}
+#mapid .leaflet-control-attribution a {
+    text-decoration: underline;
+}
 .map-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -408,6 +442,26 @@ nav a:active, nav a:hover {
     height: 100%;
     width: 100%;
     margin: auto;
+}
+.map-service {
+    margin: 0 0 1.5em;
+    padding: 0 1em;
+    text-align: center;
+}
+.map-service a {
+    display: inline-block;
+    color: var(--text-dark);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+}
+.map-service a:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 4px;
+}
+.map-service span {
+    display: block;
+    font-size: 0.875em;
+    font-weight: 400;
 }
 /* BUBBLE BORDER */
 .bubbles {

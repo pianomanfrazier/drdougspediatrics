@@ -291,7 +291,8 @@ the following records subsequent implementation without rewriting that evidence.
 | --- | --- |
 | 01 | Partial: hidden back-to-top link is no longer focusable; scrolling reveals it, keyboard activation returns to the top. Closed payment controls still receive focus. |
 | 05 | Both viewport restrictions removed; 2× page scaling checked through browser emulation. Actual phone pinch zoom and full enlarged-layout checks remain pending. |
-| 08 | Partial: both social links have verified browser names and keyboard focus. Payment close and map controls remain open. |
+| 06 | Partial: map close icon now has verified dark-on-white contrast. Hero/contact text and payment-control contrast remain open. |
+| 08 | Partial: social links and map controls have verified browser names/keyboard operation. Payment close remains open. |
 | 09 | Accordion followup: all 13 buttons now sit inside headings with panel relationships and synchronized expanded/hidden states. Keyboard operation, mutual closing, browser states, narrow layouts, and targeted scans verified locally; human screen-reader speech and assessor retest remain pending. |
 | 10 | Distinct parent-frame names verified in the accessibility tree, including five panels opened using the keyboard. Decorative background omitted from that tree. Player/widget internals and full screen-reader frame navigation remain unverified. |
 | 12 | Home name now matches visible text; Tab focus and Enter navigation verified locally. |
@@ -303,3 +304,12 @@ computed styles. No external finding has an assessor-confirmed closure. Motion,
 contrast, contact/menu reflow, payment, document, and vendor
 barriers remain open. The local narrow-view check still measured a 348px document
 at a 320px viewport, consistent with the previously recorded reflow problem.
+
+The [map followup](accessibility-repairs-2026-12-06.md#map-followup) also addresses
+external ADA-026 using the report's suggested phone preview: touch dragging and
+map gesture handling are disabled, while zoom controls and page scrolling remain
+available. An office-provided Google Maps link opens separately for exploration;
+desktop mouse dragging is retained. The current Leaflet integration was verified
+locally with cached library assets, stubbed tiles, and a stubbed external
+destination. Actual phone/screen-reader, live-map, and external-service retesting
+remain pending.

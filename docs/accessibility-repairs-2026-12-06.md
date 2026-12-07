@@ -21,7 +21,8 @@ The same header background, divider, and padding also apply to both Small Smiles
 pricing tables. This presentation update does not close an additional finding.
 
 The initial batch was limited to `index.html`, `payment-plans/index.html`, and
-`assets/style.css`; the accordion followup below also changes `assets/accordion.js`.
+`assets/style.css`; followups below also change `assets/accordion.js` and
+`assets/map.js`.
 No payment JavaScript/backend changes, dependencies, PDFs,
 vendor configuration, or deployments were included. No new maintained test suite
 was added for these small markup/style repairs.
@@ -45,11 +46,12 @@ was added for these small markup/style repairs.
 - At 320px, existing contact/menu reflow issues remain; the document still measures
   348px wide. The hours table retains its existing horizontal scroll container for
   two-dimensional content. This batch does not close ADA-027 or local finding 11.
-- Axe no longer reports the repaired parent-frame titles, social-link names,
+- In the initial batch, axe no longer reported the repaired parent-frame titles, social-link names,
   viewport restrictions, or Home label mismatch. Remaining first-party scan
-  findings include the payment close link and map-attribution links; contrast and
+  findings included the payment close link and map-attribution links; contrast and
   other incomplete results still require review. An initial map contrast result
   occurred during Leaflet's fade-in and is not evidence that contrast was repaired.
+  The map followup below subsequently repairs the attribution links and close icon.
 - Payment Plans has no WCAG-tagged violations in this limited first-party scan;
   **Cherry was excluded**, so this says nothing about its two open issues.
 
@@ -106,3 +108,75 @@ Verification used the same isolated Chromium/Playwright/axe setup described abov
 Actual screen-reader announcements, real video-player keyboard behavior,
 additional browser/device combinations, and independent retesting remain pending.
 No payment requests, vendor changes, or deployments were performed.
+
+## Map followup
+
+December 6, 2026. **ADA-024 and ADA-026 implemented and verified locally; deployment,
+actual phone/screen-reader use, and assessor confirmation remain pending.** The
+report maps ADA-024 to WCAG 4.1.2 Name, Role, Value (A) and 2.4.4 Link Purpose
+(In Context) (A), and ADA-026 to 2.5.1 Pointer Gestures (A). The map close icon also
+addresses the local 1.4.11 Non-text Contrast (AA) observation.
+
+The current baseline reproduced an unnamed interactive marker and a popup close
+link named only by its × symbol. The repair adds a named map region, names and
+button semantics for the marker, and exposes its expanded state. A native close
+button replaces the library's close link. Enter/Space operate the controls; Escape
+on the close button closes the popup, and closing restores focus to the marker.
+Closed popup content is excluded from assistive navigation, including during
+Leaflet's fade-out. The existing textual address remains available independently
+in the footer.
+
+On phones and devices with a coarse pointer, the map previews the office without
+dragging, gesture handling, or Leaflet's touch-zoom/tap interception. The existing
+zoom buttons remain, and ordinary page scrolling is preserved. Desktop mouse
+dragging remains available. Device selection uses Leaflet's mobile flag and the
+coarse-pointer media query; Leaflet 1.7.1's generic touch-event-support flag would
+also match ordinary desktop browsers and is not used for this decision.
+
+This follows the assessment's suggested phone-map approach rather than adding
+custom direction controls. A standard Open in Google Maps link below the map uses
+[the exact office-provided URL](https://maps.app.goo.gl/53iWzE54BhJ6w88b8), opens a
+separate tab with a visible notice, and includes `noopener noreferrer`. The link
+is ordinary HTML and remains available if map scripts fail to load. There is no
+new API integration or project dependency.
+
+The close icon is dark on an opaque white surface. Keyboard outlines have a white
+backing; a scoped `:focus-visible` override takes precedence over Leaflet 1.7.1's
+inline suppression of outlines. Attribution links are underlined, addressing the
+supplemental local scan observation under 1.4.1 Use of Color (A), not a new numbered
+report issue.
+
+Verification used Chromium 157, Playwright 1.65.1, axe-core 4.14.1, and the site's
+existing Leaflet 1.7.1/gesture assets cached under `/tmp`. Mapbox tiles were stubbed
+to avoid external tile requests; third-party frames and payment requests were
+blocked. The external Maps destination was also stubbed during new-tab checks.
+
+- Checked map/marker/close names in the browser accessibility tree.
+- Exercised Enter/Space opening/closing, Escape closing, marker focus restoration,
+  and Tab navigation from the map to marker and popup close button. Confirmed the
+  marker and close button retain visible 3px keyboard outlines after pointer use.
+- Verified desktop mouse dragging changes the actual Leaflet center, with existing
+  zoom in/out controls working on desktop and through touch-emulated taps.
+- Confirmed dragging, gesture handling, touch zoom, and legacy tap handling are
+  disabled in touch emulation. A one-finger swipe scrolled the page (84px in the
+  recorded check) without changing the map center.
+- Checked the Google Maps link's keyboard focus/name, exact URL, separate-tab
+  behavior, and null opener, plus touch activation. The test validates the link
+  behavior, not the external listing, redirects, or installed Maps app behavior.
+- Reviewed desktop, 320px, and 390px layouts. The link and new-tab notice fit the
+  narrow viewport; no custom direction buttons remain. The popup close target is
+  32px square.
+- The close foreground `#303636` has approximately 12.3:1 contrast on white and
+  11.0:1 on hover. The dark keyboard outlines have white backing.
+- The targeted map WCAG scan returned no violations, with five contrast and three
+  label-in-name instances requiring manual review. Reviewed symbol controls for
+  meaningful functional names and checked the new control contrast/styles and
+  screenshots; these results do not establish conformance of live map imagery.
+- JavaScript syntax and whitespace checks passed. Temporary evidence is in
+  `/tmp/drdoug-accessibility-check/map-service-after.json` and associated screenshots.
+
+The tile URL, public token, initial map coordinates, zoom range, address, and
+existing dependency versions are unchanged. Live tile availability, actual
+physical-device gestures, human screen-reader speech, the Google Maps destination,
+and independent retesting remain unverified. No payments, vendor-account changes,
+or deployments were performed.
