@@ -131,6 +131,13 @@ accessibility changes has not yet been confirmed in this record.
 
 ## Related presentation changes
 
+Keyboard focus now uses one shared style across site-owned links, buttons, inputs,
+accordions, map controls, and Payment Plans Home: a 3px dark ring, 2px offset, and
+white backing. This supersedes earlier component-specific offsets in this record.
+It supports WCAG 2.4.7 Focus Visible (AA) and 1.4.11 Non-text Contrast (AA), without
+closing the remaining hidden-payment focus issue. Vendor frame contents retain
+their own styles.
+
 All three tables (Hours, Small Smiles Regular Cleanings, and Small Smiles Emergency
 Appointments) share the pale header background, divider, and heading padding.
 This is a visual consistency change; it does not close an additional report

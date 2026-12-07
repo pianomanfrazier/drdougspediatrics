@@ -162,10 +162,6 @@ h1 {
     text-decoration: underline;
     text-underline-offset: 0.2em;
 }
-.top-bar a:focus-visible {
-    outline: 3px solid #1a1a1a;
-    outline-offset: 3px;
-}
 .top-bar a span, .footer a span {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -346,8 +342,6 @@ input.error {
 }
 #video-toggle:focus-visible {
     background: #fafafa;
-    outline: 3px solid #1a1a1a;
-    outline-offset: 3px;
 }
 #video-toggle .video-label {
     position: absolute;
@@ -480,15 +474,6 @@ nav a:active, nav a:hover {
 #mapid .map-popup-close:hover {
     background: #edf3f3;
 }
-#mapid:focus-visible,
-#mapid a:focus-visible,
-#mapid button:focus-visible,
-#mapid .leaflet-marker-icon:focus-visible {
-    /* Leaflet 1.7.1 can set outline:none inline after pointer interaction. */
-    outline: 3px solid #1a1a1a !important;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 5px #fff;
-}
 #mapid .leaflet-control-attribution a {
     text-decoration: underline;
 }
@@ -532,10 +517,6 @@ nav a:active, nav a:hover {
     color: var(--text-dark);
     font-weight: 700;
     text-underline-offset: 0.2em;
-}
-.map-service a:focus-visible {
-    outline: 3px solid #1a1a1a;
-    outline-offset: 4px;
 }
 .map-service span {
     display: block;
@@ -720,10 +701,6 @@ img {
 }
 .accordion-btn[aria-expanded="true"] {
     background-color: #d3e3e3;
-}
-.accordion-btn:focus-visible {
-    outline: 3px solid #1a1a1a;
-    outline-offset: -3px;
 }
 .accordion-btn::after {
     content: "";
@@ -992,4 +969,19 @@ thead th {
     .section .rotate-right, .section .rotate-left {
         transform: none;
     }
+}
+
+/* Shared keyboard focus: dark ring with white backing for every surface. */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible,
+#mapid:focus-visible,
+#mapid :focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #fff;
+    transition: none;
+}
+/* Leaflet can suppress outlines inline after pointer interaction. */
+#mapid:focus-visible,
+#mapid :focus-visible {
+    outline: 3px solid #1a1a1a !important;
 }

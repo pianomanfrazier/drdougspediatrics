@@ -323,3 +323,27 @@ under /tmp/drdoug-accessibility-check. No maintained test suite was added.
 Before closure, check the live player, the fallback photo, physical devices,
 screen-reader button names, actual zoom/text spacing, and the deployed version.
 The historical motion finding is retained above; this followup records the repair.
+
+## Uniform keyboard focus followup
+
+December 6, 2026. Replaced separate contact, accordion, map-link, map-control,
+video-control, and Payment Plans Home outline rules with a shared keyboard style:
+3px solid #1a1a1a, 2px offset, and a 5px white backing. The dark ring contrasts
+approximately 17.4:1 against its white backing; the backing remains visible on
+dark surfaces. Focus indicators appear immediately without transitions. Leaflet's
+inline outline suppression retains a scoped override. Video focus still gives
+the subtle control an opaque light surface.
+
+This supports WCAG 2.4.7 Focus Visible (AA) and 1.4.11 Non-text Contrast (AA).
+It supersedes component-specific offsets described in earlier dated checks.
+It does not repair the still-open hidden-payment controls or vendor internals.
+
+Local Chromium/Playwright checks verified matching computed focus color, width,
+offset, and backing on contact links, video control, quick links, section menu,
+accordion, external map link, footer/social links, map zoom/marker/popup close,
+and Payment Plans Home at 320px and 1280px. Narrow/desktop accordion screenshots
+were reviewed. Cached public assets and stubbed external frames were used;
+no vendor/payment interactions were verified. Temporary evidence is under
+/tmp/drdoug-accessibility-check/uniform-focus.cjs and related screenshots.
+Real-device, additional-browser, assistive-technology, and deployed retests remain
+pending. Whitespace checks passed; no dependency or maintained test suite added.
