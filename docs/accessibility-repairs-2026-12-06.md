@@ -283,3 +283,43 @@ preserves the results. Retest the deployed contact bar with actual video,
 additional browsers/devices, and actual zoom. Video pause/resume and reduced-motion
 support remain open under ADA-014/local finding 07. No payment, dependency, PDF,
 vendor setting, or deployment was changed.
+
+## Background-video followup
+
+December 6, 2026. **ADA-014 implemented locally; live-playback, device, and
+independent retests remain pending.** Requirement: WCAG 2.2.2 Pause, Stop, Hide (A).
+
+A small icon-only native button sits just beneath the contact bar at
+the video's top right. CSS positioning follows contact text wrapping without
+covering it. The title/tagline design remains deferred and unchanged.
+The office-provided Lucide play/pause SVGs switch with the action. They are
+decorative to assistive technology; visually hidden text supplies the button name.
+The 40px circular target uses a subtle translucent white backing, with stronger
+hover and keyboard-focus states.
+
+Pause removes the iframe entirely, stopping motion without depending on Vimeo's
+API or a successful network response. The existing office photo remains visible.
+Play recreates the background player and starts from the beginning; its tooltip
+explains this behavior. The native button keeps focus and changes its screen-reader
+name to describe its next action. No new dependency was added.
+
+The initial iframe has no src and is hidden. Reduced-motion visitors and visitors
+without JavaScript see the static photo without automatic video loading. A new
+reduced-motion preference stops playback. Changing the preference back does not
+override a pause; an explicit Play remains available.
+
+Local Chromium 157/Playwright checks covered Enter and Space, focus retention,
+player removal/recreation, 320px and 1280px placement, initial reduced motion,
+preference changes, and explicit playback/retained pause. Icon visibility was
+checked in both states. External video frames, Cherry, and payment requests were
+blocked. These checks establish control and
+loading behavior, not successful Vimeo streaming or actual video playback.
+The dark icon retains over 4.5:1 contrast against its translucent backing over
+the existing overlay's darkest possible frame; keyboard focus uses an opaque
+light backing and dark outline.
+JavaScript syntax and whitespace checks passed. Temporary tooling/screenshots are
+under /tmp/drdoug-accessibility-check. No maintained test suite was added.
+
+Before closure, check the live player, the fallback photo, physical devices,
+screen-reader button names, actual zoom/text spacing, and the deployed version.
+The historical motion finding is retained above; this followup records the repair.

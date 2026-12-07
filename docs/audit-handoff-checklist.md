@@ -31,7 +31,7 @@ accessibility changes has not yet been confirmed in this record.
   **Requirement:** WCAG 4.1.2 Name, Role, Value (A). **Checked:** browser names for
   the nine informational/reviews frames, including five panels opened with the
   keyboard. **Retest:** screen-reader frame navigation with the real embeds loaded.
-  The separate requirement to pause background motion remains open under ADA-014.
+  The background-motion control is recorded separately under ADA-014.
 
 - [x] **ADA-006 — Make accordion headings and open/closed state understandable.**
   Each of the 13 buttons now sits inside a heading and identifies the content it
@@ -71,7 +71,18 @@ accessibility changes has not yet been confirmed in this record.
   contrast results requiring manual review were checked with pixel comparisons
   over simulated black/white video frames.
   **Retest:** deployed appearance and focus with the actual video loaded, on
-  desktop and phone. Video pause/resume remains separate under ADA-014.
+  desktop and phone. The video control is recorded separately under ADA-014.
+
+- [x] **ADA-014 — Let visitors stop background motion.** A small icon-only native
+  button with a screen-reader name sits at the top right below the contact bar. Pause removes the player
+  and shows the office photo; Play restarts the video from the beginning.
+  Reduced-motion visitors receive the photo without loading the video and may
+  explicitly choose Play. The photo also remains when JavaScript is unavailable.
+  The supplied Lucide play/pause icons follow the action; labels are visually hidden.
+  **Requirement:** WCAG 2.2.2 Pause, Stop, Hide (A). Reduced-motion support is an
+  additional local improvement. **Checked:** keyboard activation, focus retention,
+  desktop/phone placement, preference changes, and initial reduced-motion load.
+  **Retest:** actual Vimeo playback, real devices, screen readers, and deployment.
 
 - [x] **ADA-021 — Make the Home link's spoken name match its visible text.**
   The Payment Plans link is now named Home. **Requirement:** WCAG 2.5.3 Label in
@@ -160,7 +171,6 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 - [ ] **ADA-008, ADA-009, ADA-012, ADA-017, ADA-022:** complete payment popup,
   instructions, error messages, focus behavior, and control contrast alongside
   the Checkout upgrade.
-- [ ] **ADA-014:** provide a way to pause background video, or use a static image.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
   current patient PDFs, then replace the authoritative live files.
 - [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative
