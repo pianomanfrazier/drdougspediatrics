@@ -1,7 +1,8 @@
 # Node 24 upgrade verification
 
-December 6, 2026. **Local compatibility verified; no deployment performed. The
-dependency security audit is improved but not clean.**
+December 6, 2026. **Local compatibility verified; subsequent deployment and a
+partial live smoke check reported by the user. The dependency security audit is
+improved but not clean.**
 
 ## Configuration and scope
 
@@ -37,12 +38,27 @@ crypto workaround was used. See [Webpack's patch release](https://github.com/web
 Mocked checks used a dummy test key and synthetic values, intercepted the Stripe
 HTTPS transport, and blocked unexpected network connections. Temporary local
 servers were stopped after verification. No real Stripe request, payment, financing
-application, browser interaction audit, or production deployment was performed.
+application, browser interaction audit, or production deployment was performed by
+the agent during those checks.
 
 The smoke scripts and raw logs were temporary `/tmp` artifacts; the durable record
 is the checks and outcomes above. This task did not add a maintained test suite.
 `npm test` is still the existing failing placeholder. Browser/axe regression tests
 and payment-migration tests remain planned work.
+
+## User-reported deployment smoke check
+
+After the local verification, the user reported that the build appeared to have
+completed and deployed, and that the live site's payment popup opened and payment
+could be initiated without completing it. This is useful evidence of the deployed
+frontend's payment entry/checkout initiation, not an independently observed full
+payment test. No completed payment was reported.
+
+The exact build Node version, deployed function runtime, charge creation,
+reconciliation reference, and final success/failure feedback remain unverified in
+that deployment. Confirm Node selection in the deployment logs; exercise completed
+payment scenarios in an isolated Stripe test environment rather than using live
+payments as routine tests. No accessibility finding is closed by this smoke check.
 
 ## Remaining dependency findings
 

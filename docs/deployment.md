@@ -12,6 +12,11 @@ confirm Node 24 in an isolated deployment. That override is supported through th
 UI/CLI/API, **not** `netlify.toml`; the repository build pin does not override it.
 See [Netlify runtime configuration](https://docs.netlify.com/build/functions/configuration/#nodejs-version-for-runtime).
 
+Subsequent user report: the build appeared to deploy and the live site's payment
+popup/checkout initiation worked without completing a payment. This partial smoke
+check does not confirm the deployed Node versions or a completed charge. Details
+are recorded in the [verification record](node-24-verification.md#user-reported-deployment-smoke-check).
+
 The main website is manually uploaded to HostGator, where the office also keeps its email. The staging frontend is at [drdoug.netlify.app](https://drdoug.netlify.app/). PDFs are also uploaded manually, and newer versions may exist only on HostGator. Preserve this arrangement while preparing the [planned site updates](site-update-plan.md).
 
 ## The Netlify payment endpoint is a production dependency
