@@ -538,6 +538,7 @@ img {
 }
 .accordion-content {
     padding: 1em;
+    border-top: 1px solid var(--color-light-grey);
 }
 .accordion-content *:first-child {
     margin-top: 0;
@@ -545,12 +546,8 @@ img {
 .accordion-content *:last-child {
     margin-bottom: 0;
 }
-.accordion-content {
-    display:none;
-    border-top: 1px solid var(--color-light-grey);
-}
-.accordion-visible {
-    display:block;
+.accordion-content[hidden] {
+    display: none;
 }
 .accordion-outer {
     max-width: 45em;
@@ -564,30 +561,49 @@ img {
 .accordion {
     border: 1px solid var(--color-light-grey);
 }
+.accordion > h3 {
+    margin: 0;
+}
 .accordion-btn {
-    padding-left: 1em;
-    padding-right: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.8em 1em;
     width: 100%;
-    background-color: var(--color-light-white);
+    font: inherit;
+    line-height: 1.4;
+    color: var(--text-dark);
+    background-color: #edf3f3;
     border: none;
     border-top: 1px solid var(--color-light-grey);
+    cursor: pointer;
 }
-.accordion-btn:first-child {
-    /* background-color: red; */
-    border-bottom: none;
-    border: none;
+.accordion > h3:first-child .accordion-btn {
+    border-top: none;
 }
-.accordion-btn.accordion-btn-active h3:before {
-    /* content: url(/assets/images/minus.svg); */
-    content: url(/assets/images/chevron-down.svg);
-    width: 1em;
-    float: right;
+.accordion-btn:hover {
+    background-color: #e0ebeb;
 }
-.accordion-btn h3:before {
-    /* content: url(/assets/images/plus.svg); */
-    content: url(/assets/images/chevron-right.svg);
-    width: 1em;
-    float: right;
+.accordion-btn[aria-expanded="true"] {
+    background-color: #d3e3e3;
+}
+.accordion-btn:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: -3px;
+}
+.accordion-btn::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.2em;
+    border: solid currentColor;
+    border-width: 0 0.12em 0.12em 0;
+    transform: rotate(-45deg);
+}
+.accordion-btn[aria-expanded="true"]::after {
+    transform: rotate(45deg);
 }
 
 /* FOOTER */

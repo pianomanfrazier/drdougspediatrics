@@ -1,9 +1,9 @@
 # Accessibility remediation and Stripe Checkout plan
 
-Updated December 6, 2026. **Status: first accessibility repair batch implemented locally; Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
+Updated December 6, 2026. **Status: first accessibility repair batch and accordion followup implemented locally; Checkout migration and independent retesting have not started. No assessor-confirmed closures yet.**
 
 Node 24 preparation was subsequently completed locally on December 6; see the
-[verification record](node-24-verification.md). The first accessibility batch is
+[verification record](node-24-verification.md). Accessibility repair progress is
 recorded below; remaining repairs, the Checkout migration, and independent
 retesting are still pending.
 
@@ -83,6 +83,7 @@ independent conformance determination or complete assistive-technology coverage.
 | --- | --- |
 | ADA-001, ADA-002 | Zoom restrictions removed; 2× emulated page scaling checked. Actual phone pinch zoom and enlarged-layout acceptance remain pending. |
 | ADA-003 | Parent-frame names verified locally for all nine informational/reviews frames, including opened panels; decorative background excluded from the local accessibility tree. Third-party player internals remain unverified. |
+| ADA-006 | All 13 heading/button relationships, expanded states, hidden panels, keyboard behavior, and narrow layouts verified locally. Screen-reader speech and independent retest remain pending. |
 | ADA-007 | Table headers implemented, with closed days explicit in both time periods; native header roles verified locally. Screen-reader table navigation remains pending. |
 | ADA-010 | Three photo alternatives checked against the images and browser names; misleading family tooltip removed. Verified locally. |
 | ADA-021, ADA-025 | Home name, keyboard activation, and dark focus outline verified locally. |

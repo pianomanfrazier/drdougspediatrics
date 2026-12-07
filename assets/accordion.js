@@ -1,29 +1,12 @@
+function toggleAccordion(button) {
+    const shouldOpen = button.getAttribute("aria-expanded") !== "true";
 
-function toggle(id, btn) {
-    const BUTTONCLASS = "accordion-btn-active"
-    const CLASSNAME = "accordion-visible"
-    let el = document.getElementById(id)
-    let els = [...document.getElementsByClassName("accordion-content")]
-    let btns = [...document.getElementsByClassName("accordion-btn")]
+    // Preserve the existing behavior: only one panel is open across both groups.
+    document.querySelectorAll(".accordion-btn").forEach(control => {
+        const expanded = control === button && shouldOpen;
+        const panel = document.getElementById(control.getAttribute("aria-controls"));
 
-    btnContains = btn.classList.contains(BUTTONCLASS)
-    btns.forEach(e => {
-        e.classList.remove(BUTTONCLASS)
-    })
-    if (btnContains) {
-        btn.classList.remove(BUTTONCLASS)
-    } else {
-        btn.classList.add(BUTTONCLASS)
-    }
-
-
-    contains = el.classList.contains(CLASSNAME)
-    els.forEach(e => {
-        e.classList.remove(CLASSNAME)
+        control.setAttribute("aria-expanded", String(expanded));
+        panel.hidden = !expanded;
     });
-    if (contains) {
-        el.classList.remove(CLASSNAME)
-    } else {
-        el.classList.add(CLASSNAME)
-    }
 }

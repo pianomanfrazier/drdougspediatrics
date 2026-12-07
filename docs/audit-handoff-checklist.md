@@ -33,6 +33,17 @@ accessibility changes has not yet been confirmed in this record.
   keyboard. **Retest:** screen-reader frame navigation with the real embeds loaded.
   The separate requirement to pause background motion remains open under ADA-014.
 
+- [x] **ADA-006 — Make accordion headings and open/closed state understandable.**
+  Each of the 13 buttons now sits inside a heading and identifies the content it
+  controls. Opening or closing a section updates its expanded state and hides
+  closed content from navigation. Light backgrounds, stronger hover/open states,
+  visible keyboard focus, and directional chevrons clarify interaction.
+  **Requirements:** WCAG 1.3.1 Info and Relationships (A) and 4.1.2 Name, Role,
+  Value (A). **Checked:** all 13 controls with keyboard activation, state changes,
+  mutual closing, narrow layouts, and targeted accessibility scans.
+  **Retest:** screen-reader heading navigation and expanded/collapsed announcements
+  with the real video players loaded.
+
 - [x] **ADA-007 — Make the office-hours table understandable with assistive
   technology.** Added Day, Morning, and Afternoon column headers and a day header
   for every row. Closed days say CLOSED in both time periods. A pale header
@@ -92,7 +103,6 @@ These items have not been implemented yet. Add a plain-language change summary,
 the report's WCAG mapping, and retest evidence as each is completed. The
 [remediation plan](site-update-plan.md) contains the detailed work scope.
 
-- [ ] **ADA-006:** expose accordion headings and expanded/collapsed state.
 - [ ] **ADA-008, ADA-009, ADA-012, ADA-017, ADA-022:** complete payment popup,
   instructions, error messages, focus behavior, and control contrast alongside
   the Checkout upgrade.
