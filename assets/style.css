@@ -139,7 +139,8 @@ h1 {
     opacity: 100%;
 }
 .top-bar {
-    /* background: rgba(255, 255, 255, 0.4); */
+    background-color: rgba(255, 255, 255, 0.65);
+    padding-bottom: 1em;
     text-align: left;
 }
 .top-bar > div {
@@ -155,6 +156,14 @@ h1 {
     margin: 0 1em;
     max-width: calc(100% - 2em);
     text-decoration: none;
+}
+.top-bar a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.top-bar a:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 3px;
 }
 .top-bar a span, .footer a span {
     min-width: 0;

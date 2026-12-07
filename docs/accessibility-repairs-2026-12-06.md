@@ -232,3 +232,54 @@ focused layout/keyboard assertions and visual review; no new axe scan was run.
 Actual 400% desktop browser zoom, phone pinch zoom/orientation, live embedded
 content, additional browsers, and independent retest remain pending. A 320 CSS
 pixel viewport tests the equivalent reflow width, not the browser's zoom control.
+
+## Contrast followup
+
+December 6, 2026. **ADA-013 contact-bar repair implemented and verified locally;
+deployment and independent retest remain pending.** Requirement: WCAG 1.4.3
+Contrast (Minimum) (AA). Local finding 06 remains partially open for title/tagline
+and payment-control contrast.
+
+The contact bar uses a translucent white backing, `rgba(255,255,255,0.65)`, with
+bottom padding matching the existing top padding. Contact-link hover underlines
+do not affect layout. Keyboard focus has a 3px `#1a1a1a` outline with 3px offset.
+
+The contact backing alone provides at least **5.05:1** contrast for `#303636` text,
+even over a black frame, exceeding the 4.5:1 normal-text minimum. With the existing
+gray video overlay, rendered pixel checks measured **7.66:1** over black and
+**10.80:1** over white. The dark focus outline provides at least **7.15:1** against
+the contact backing alone.
+
+Verification used Chromium 157.0.8103.78, Playwright 1.65.1, and axe-core 4.14.1
+against local source with cached public fonts/styles/Leaflet assets. Third-party
+frames and map tiles were stubbed, Cherry/Checkout and non-GET/HEAD requests were
+blocked, and actual video playback was excluded.
+
+- Contact colors, keyboard focus/navigation, hover feedback, narrow layouts,
+  increased text spacing, and root text sizing at 200% were checked locally.
+- Tab reached all four contact links in order; Enter on Hours navigated to Hours.
+- Simulated black, white, and patterned video backgrounds were checked. Matching
+  foreground/hidden-text screenshots supported the manual pixel review.
+- Targeted contrast scans reported incomplete results for the video background;
+  the compositing calculation and rendered pixel checks supplied manual review.
+  These checks do not establish whole-page conformance.
+
+**Title/tagline work deferred:** at Ryan's request, all title/tagline design
+changes were reverted on December 6. The original markup, typography, spacing,
+video overlay, and video layout are restored; no masthead, extra brand icon,
+text panel, mask, blur, or glow remains. Their original contrast concern remains
+open in local finding 06 and is not closed by the contact-bar fix. Resume only
+when requested.
+
+After restoration, browser checks at 320px and 1280px confirmed the original
+heading/tagline, transparent title backing, original video overlay/layout,
+retained contact backing and keyboard outlines, and no document overflow.
+Source comparison confirms `index.html` matches the pre-contrast revision and
+only contact-bar rules remain changed in the stylesheet.
+
+Temporary evidence is under `/tmp/drdoug-accessibility-check`, including
+`title-restored.cjs` and the earlier contact contrast checks. This written record
+preserves the results. Retest the deployed contact bar with actual video,
+additional browsers/devices, and actual zoom. Video pause/resume and reduced-motion
+support remain open under ADA-014/local finding 07. No payment, dependency, PDF,
+vendor setting, or deployment was changed.

@@ -291,7 +291,7 @@ the following records subsequent implementation without rewriting that evidence.
 | --- | --- |
 | 01 | Partial: hidden back-to-top link is no longer focusable; scrolling reveals it, keyboard activation returns to the top. Closed payment controls still receive focus. |
 | 05 | Both viewport restrictions removed; 2× page scaling checked through browser emulation. Actual phone pinch zoom and full enlarged-layout checks remain pending. |
-| 06 | Partial: map close icon now has verified dark-on-white contrast. Hero/contact text and payment-control contrast remain open. |
+| 06 | Partial: map close icon and contact-bar contrast repaired locally. The contact backing alone provides at least 5.05:1 text contrast; darkest rendered test measured 7.66:1. Title/tagline changes reverted and their contrast repair deferred at Ryan's request. Payment-control contrast, live-video, and independent retests remain open. |
 | 08 | Partial: social links and map controls have verified browser names/keyboard operation. Payment close remains open. |
 | 09 | Accordion followup: all 13 buttons now sit inside headings with panel relationships and synchronized expanded/hidden states. Keyboard operation, mutual closing, browser states, narrow layouts, and targeted scans verified locally; human screen-reader speech and assessor retest remain pending. |
 | 10 | Distinct parent-frame names verified in the accessibility tree, including five panels opened using the keyboard. Decorative background omitted from that tree. Player/widget internals and full screen-reader frame navigation remain unverified. |
@@ -302,8 +302,8 @@ the following records subsequent implementation without rewriting that evidence.
 
 External ADA-025's stronger Home focus outline was also checked visually and in
 computed styles. No external finding has an assessor-confirmed closure. Motion,
-contrast, payment, document, and vendor barriers remain open. The first batch's
-narrow-view check still measured a 348px document at a 320px viewport. The later
+title/tagline and payment-control contrast, payment, document, and vendor barriers remain open. The
+first batch's narrow-view check still measured a 348px document at a 320px viewport. The later
 [reflow followup](accessibility-repairs-2026-12-06.md#reflow-followup) now measures
 320px at that width, with the full contact text visible and all menu links fitting.
 
@@ -315,3 +315,11 @@ desktop mouse dragging is retained. The current Leaflet integration was verified
 locally with cached library assets, stubbed tiles, and a stubbed external
 destination. Actual phone/screen-reader, live-map, and external-service retesting
 remain pending.
+
+The [contrast followup](accessibility-repairs-2026-12-06.md#contrast-followup)
+addresses external ADA-013 with a translucent contact-bar backing. The original
+title, tagline, and video layout have been restored; title/tagline contrast work
+is deferred at Ryan's request.
+Simulated video extremes and local keyboard/layout checks passed. Targeted
+contrast scans reported incomplete results, which received rendered-pixel review;
+actual video playback was excluded from those checks.

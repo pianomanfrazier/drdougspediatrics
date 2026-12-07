@@ -60,6 +60,19 @@ accessibility changes has not yet been confirmed in this record.
   and the names exposed by the browser. **Retest:** the descriptions convey the
   intended information with a screen reader; decorative photos remain decorative.
 
+- [x] **ADA-013 — Keep contact links readable over the background video.**
+  The contact bar now has a translucent light backing, hover underlines, and a
+  dark keyboard focus outline. The original title, tagline, and video layout
+  are retained; their separate local contrast repair is deferred at Ryan's request.
+  **Requirement:** WCAG 1.4.3 Contrast (Minimum) (AA).
+  **Checked:** the backing alone provides at least 5.05:1 text contrast; darkest
+  rendered test measured 7.66:1 with the existing video overlay. Narrow layouts,
+  keyboard focus/navigation, enlarged text, and text spacing checked. Automated
+  contrast results requiring manual review were checked with pixel comparisons
+  over simulated black/white video frames.
+  **Retest:** deployed appearance and focus with the actual video loaded, on
+  desktop and phone. Video pause/resume remains separate under ADA-014.
+
 - [x] **ADA-021 — Make the Home link's spoken name match its visible text.**
   The Payment Plans link is now named Home. **Requirement:** WCAG 2.5.3 Label in
   Name (A). **Checked:** browser name, Tab focus, and Enter navigation.
@@ -116,6 +129,10 @@ Map attribution links are now underlined so their purpose does not depend on col
 alone. This addresses a supplemental local scan observation under WCAG 1.4.1 Use
 of Color (A), rather than an additional numbered report finding.
 
+**Deferred local finding:** the title/tagline portion of local audit finding 06
+remains open. Their design changes were reverted on December 6 at Ryan's request;
+the contact-bar repair under ADA-013 is retained.
+
 ## Findings partially addressed
 
 - [ ] **ADA-004 — Give icon controls meaningful names.** Facebook and Instagram
@@ -143,8 +160,6 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 - [ ] **ADA-008, ADA-009, ADA-012, ADA-017, ADA-022:** complete payment popup,
   instructions, error messages, focus behavior, and control contrast alongside
   the Checkout upgrade.
-- [ ] **ADA-013:** improve top contact-bar text contrast. Also retain the local
-  audit's separate hero-title contrast finding.
 - [ ] **ADA-014:** provide a way to pause background video, or use a static image.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
   current patient PDFs, then replace the authoritative live files.
