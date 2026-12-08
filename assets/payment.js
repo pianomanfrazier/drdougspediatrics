@@ -5,14 +5,6 @@ function uuidv4() {
     );
 }
 
-// DEV API URL
-// const LAMBDA_ENDPOINT = 'http://localhost:9000/payment';
-// PRODUCTION API URL
-const LAMBDA_ENDPOINT = 'https://drdoug.netlify.app/.netlify/functions/payment';
-// DEV STRIPE KEY
-// const STRIPE_PUBLISHABLE_KEY = 'pk_test_51MAx11Ec8kJgDWMnTVQ98MVsQBzf37f7bL0PnoW4APs6y9LMUhg8sfFyYjoVIQit5xhK7ylUoEoyozzzddzAJksj00asdMnQKa'
-const STRIPE_PUBLISHABLE_KEY = 'pk_live_51M0B4tE9w1qc3jb7BNiVdC5OIBsJpB7cQfQZjPUP8xsRrjwTU7UD8pGncXj6GxUCan38t3FvbND43dYorc5QthfK00UgXBElgR'
-
 const description = (invoiceNumber) => 'Payment for acct# ' + invoiceNumber;
 
 const $messageBox = document.getElementById('message-box');
@@ -27,6 +19,65 @@ const $closeBtn = document.getElementById('close-button');
 const $invoiceNumber = document.getElementById('invoice-number');
 const $invoiceAmount = document.getElementById('invoice-amount');
 
+let paymentConfig = null;
+let testPaymentLocked = false;
+const $environment = document.getElementById('payment-environment');
+const $testStatus = document.getElementById('test-payment-status');
+$modalBtn.disabled = true;
+
+Promise.resolve(window.paymentConfigReady || { mode: 'disabled', message: 'Payment configuration did not load. Please refresh the page.' }).then(config => {
+  if (config.mode === 'disabled') {
+    $environment.textContent = config.message;
+    $environment.hidden = false;
+    return;
+  }
+  paymentConfig = config;
+  $environment.hidden = config.mode !== 'test';
+  if (config.mode === 'test') {
+    document.getElementById('invoice-amount-help').textContent += ' For test card payments, use $0.50 to $999,999.99.';
+  }
+  $modalBtn.disabled = false;
+});
+
+function unlockTestPayment() {
+  testPaymentLocked = false;
+  $modalBtn.disabled = false;
+}
+
+function testStatus(message) {
+  $testStatus.textContent = message;
+  $testStatus.scrollIntoView({ block: 'nearest' });
+}
+
+async function sendTestPayment(config, token, account, cents, key) {
+  testPaymentLocked = true;
+  $modalBtn.disabled = true;
+  testStatus('Checking the test payment…');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(config.endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
+      signal: controller.signal,
+      body: JSON.stringify({ token, account_number: account, amount: cents, idempotency_key: key })
+    });
+    const result = await response.json();
+    if (response.ok && result.status === 'succeeded') {
+      testStatus('Test payment succeeded. No real money was collected.');
+      unlockTestPayment();
+    } else if (result.status === 'failed' && [400, 402, 403, 413, 415].includes(response.status)) {
+      testStatus('Test payment was not completed. Check your entries and use a Stripe test card.');
+      unlockTestPayment();
+    } else {
+      testStatus('Test payment outcome is unconfirmed. Check the Stripe test Dashboard before starting another attempt.');
+    }
+  } catch {
+    testStatus('Test payment outcome is unconfirmed. Check the Stripe test Dashboard before starting another attempt.');
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 const amountInCents = (amount) => {
   if (!/^\d+\.\d{2}$/.test(amount.trim())) return null;
   const cents = Number(amount.trim().replace('.', ''));
@@ -35,42 +86,56 @@ const amountInCents = (amount) => {
 const validateAmount = (amount) => amountInCents(amount) !== null;
 const validateInvoiceNumber = (number) => number && /^\d{2,5}$/.test(number.trim());
 
-const handler = (invoiceNumber, invoiceAmount) => StripeCheckout.configure({
-  key: STRIPE_PUBLISHABLE_KEY, 
-  image: 'https://stripe.com/img/documentation/checkout/marketplace.png',
-  locale: 'auto',
-  closed: function () {
-  },
-  token: async function(token) {
+function handler(invoiceNumber, invoiceAmount, config) {
+  const testAttemptKey = config.mode === 'test' ? uuidv4() : null;
+  let tokenSent = false;
+  return StripeCheckout.configure({
+    key: config.publishableKey,
+    image: 'https://stripe.com/img/documentation/checkout/marketplace.png',
+    locale: 'auto',
+    closed: function () {
+      if (config.mode === 'test' && !tokenSent) {
+        unlockTestPayment();
+        $modalBtn.focus({ preventScroll: true });
+      }
+    },
+    token: async function(token) {
+      if (config.mode === 'test') {
+        if (tokenSent) return;
+        tokenSent = true;
+        await sendTestPayment(config, token, invoiceNumber, invoiceAmount, testAttemptKey);
+        return;
+      }
 
-    let response, data;
+      let response, data;
 
-    try {
-      response = await fetch(LAMBDA_ENDPOINT, {
-        method: 'POST',
-        body: JSON.stringify({
-          token,
-          amount: invoiceAmount,
-          idempotency_key: uuidv4(),
-          description: description(invoiceNumber)
-        }),
-        headers: new Headers({
-          'Content-Type': 'application/json'
-        })
-      });
+      try {
+        response = await fetch(config.endpoint, {
+          method: 'POST',
+          body: JSON.stringify({
+            token,
+            amount: invoiceAmount,
+            idempotency_key: uuidv4(),
+            description: description(invoiceNumber)
+          }),
+          headers: new Headers({
+            'Content-Type': 'application/json'
+          })
+        });
 
-      data = await response.json();
-    } catch (error) {
-      console.error(error.message);
-      return;
+        data = await response.json();
+      } catch (error) {
+        console.error(error.message);
+        return;
+      }
+
+      let message = typeof data === 'object' && data.status === 'succeeded'
+        ? 'Charge was successful!'
+        : 'Charge failed.'
+      $messageBox.querySelector('h2').innerHTML = message;
     }
-
-    let message = typeof data === 'object' && data.status === 'succeeded'
-      ? 'Charge was successful!'
-      : 'Charge failed.'
-    $messageBox.querySelector('h2').innerHTML = message;
-  }
-});
+  });
+}
 
 const fields = [
   {
@@ -124,6 +189,7 @@ fields.forEach(field => {
 });
 
 $modalBtn.addEventListener('click', () => {
+  if (!paymentConfig || testPaymentLocked) return;
   fields.forEach(field => showFieldError(field, ''));
   updateErrorSummary();
   $paymentModal.showModal();
@@ -150,6 +216,7 @@ $closeBtn.addEventListener('click', () => {
 
 $paymentForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  if (!paymentConfig || testPaymentLocked) return;
   fields.forEach(field => showFieldError(field, fieldError(field)));
   updateErrorSummary();
   const firstInvalid = fields.find(field => field.input.getAttribute('aria-invalid') === 'true');
@@ -160,8 +227,23 @@ $paymentForm.addEventListener('submit', (event) => {
 
   const invoiceNumber = $invoiceNumber.value.trim();
   const fmtAmount = amountInCents($invoiceAmount.value);
+  if (paymentConfig.mode === 'test' && (fmtAmount < 50 || fmtAmount > 99999999)) {
+    showFieldError(fields[1], 'For test card payments, enter $0.50 to $999,999.99.');
+    updateErrorSummary();
+    $invoiceAmount.focus();
+    return;
+  }
+  if (typeof StripeCheckout === 'undefined') {
+    $paymentErrors.textContent = 'The secure payment form could not load. Please refresh and try again.';
+    return;
+  }
+  const checkout = handler(invoiceNumber, fmtAmount, paymentConfig);
+  if (paymentConfig.mode === 'test') {
+    testPaymentLocked = true;
+    $modalBtn.disabled = true;
+  }
   $paymentModal.close();
-  handler(invoiceNumber, fmtAmount).open({
+  checkout.open({
     amount: fmtAmount,
     name: "Dr. Doug's Pediatric Dentistry",
     description: description(invoiceNumber)

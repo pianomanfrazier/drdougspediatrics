@@ -1,6 +1,98 @@
 # Hosting and payment test setup
 
-Recorded November 20, 2026. **Status: documentation only. Test credentials, deployment automation, and hosting changes have not been configured.**
+Recorded November 20, 2026. **Historical plan; the local-only payment environment
+was implemented December 7. No remote credentials, hosting, or deployments changed.**
+
+## Local payment environment — December 7, 2026
+
+Run `nvm use`, then **`npm run dev:payments`**, and open
+**http://127.0.0.1:8001**. The default port avoids the existing static server on
+8000. To use another port, set `PAYMENT_DEV_PORT`, for example
+`PAYMENT_DEV_PORT=8002 npm run dev:payments`. Stop with Ctrl+C. Restart after
+changing credentials; `.env` is read at startup, not served to the browser.
+
+The existing root `.env` supplies `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) and
+`STRIPE_SECRET_KEY` (`sk_test_…`, or a suitably permitted `rk_test_…`). Process
+environment values take precedence. Missing/live/mixed key types refuse startup.
+The two keys must belong to the same intended Stripe test environment; prefix
+checks do not independently establish that they match. No new keys were created,
+existing `.env` contents were not changed, and secret values were not printed.
+
+The plain Node server binds only to 127.0.0.1 and serves the site and local routes
+from one origin. `/__local/payment-config` returns only the public test settings;
+`/__local/payment` accepts only local-origin JSON with a bounded body, a 2–5 digit
+account string, test token, UUID idempotency key, and integer USD cents from 50 to
+99999999. Those are Stripe's technical charge bounds, not newly approved office
+payment policies. It builds the charge description and account metadata on the
+server and passes the idempotency key to Stripe. No raw provider errors or payment
+records are logged or returned. `.env`, source/tooling, and dependencies are not
+served; public assets/PDFs are read only.
+
+The browser selects payment configuration explicitly:
+
+| Page origin | Payment behavior |
+| --- | --- |
+| HTTP localhost or 127.0.0.1, on the local server's port | Fetch local test configuration; use only the local test endpoint and test publishable key. Show a test notice. |
+| The existing HTTPS drdougspediatrics.com, www.drdougspediatrics.com, or drdoug.netlify.app | Retain the existing live publishable key and Netlify payment endpoint. |
+| Any other origin, file URL, missing config, or ordinary local static server | Disable payment; never fall back to live mode. |
+
+The local browser blocks repeated attempts while test Checkout is open or a result
+is pending/uncertain. Cancellation before token submission unlocks it. Confirmed
+declines can be corrected; a lost/unknown result instructs the tester to check the
+Stripe test Dashboard before another attempt. Success requires a server-confirmed,
+paid test charge matching USD and the expected amount. Local POST redirects are
+not followed. These local test results use an accessible status region.
+
+This is a **temporary bridge for the existing legacy Checkout flow**, not the
+planned hosted Checkout migration. It uses the installed SDK without changing
+versions. Stripe deprecates direct charge creation; replace this testing bridge
+alongside legacy Checkout in the next migration task. The existing live function,
+its credentials, and its known result-handling defect remain unchanged. There is
+no local-to-live toggle, Netlify preview configuration, or remote test deployment.
+Any future test Netlify host must be explicitly configured; copying keys alone
+will not enable it. References: [Stripe keys](https://docs.stripe.com/keys),
+[charge parameters/deprecation](https://docs.stripe.com/api/charges/create),
+[token mode](https://docs.stripe.com/api/tokens/object),
+[idempotency](https://docs.stripe.com/api/idempotent_requests).
+
+### Verification
+
+- Node 24.18.1; `npm run test:local-payments`: **16 tests passed** using synthetic
+  keys, loopback requests, and mocked Stripe calls. Covered key types, host/origin
+  rejection, private-file protection, invalid/oversized requests, integer amounts,
+  leading-zero references, idempotency propagation, verified results, safe errors,
+  explicit production hosts, and local config failing closed.
+- Chromium 157/Playwright checks exercised the real local HTTP routes with a
+  mocked Stripe backend and blocked external POSTs. Verified test key selection,
+  visible test notice, cancellation, success, decline, uncertain-result lock,
+  duplicate callback suppression, missing-config rejection, and narrow/desktop
+  layouts. No external POST or Stripe payment was submitted.
+- Started the server with the existing `.env` on 8001. GET-only checks confirmed
+  test configuration, public-only JSON, and 404 for `.env`. Stripe credential
+  validity/pairing and actual test-card processing were not verified.
+- `npm run lambda-build` passed; generated `lambda/payment.js` matched its prior
+  bytes exactly. `lambda-src/`, production environment settings, PDFs, and hosting
+  were unchanged. JavaScript syntax/whitespace checks passed.
+
+For manual testing, use only Stripe's [test cards](https://docs.stripe.com/testing)
+and synthetic office references, such as a reference with leading zeros. Check the
+test notice and that the request targets this local server before submitting.
+Do not use real card/patient details. After an uncertain result, check the test
+Dashboard before starting over; durable recovery/status lookup comes with the
+hosted Checkout migration. Actual Stripe test-card, screen-reader, additional
+browser/device, and remote deployment checks remain pending.
+
+`npm test` is still the historical failing placeholder; the focused maintained
+suite is `npm run test:local-payments`. Temporary browser evidence is under
+`/tmp/drdoug-accessibility-check/local-payment-browser.cjs` and related screenshots.
+
+When uploading future frontend changes to HostGator, include the new
+`assets/payment-config.js` with `assets/payment.js` and `index.html`; missing
+configuration disables payments. Publish configuration before the consuming
+script, or release the files together. Do not upload `.env`, `scripts/`, `tests/`,
+or dependencies. The existing PDF upload exclusions below still apply.
+
+## Historical hosting notes
 
 December 6 update: Node 24.18.1 is now pinned in `.nvmrc` and
 `netlify.toml` (`build.environment.NODE_VERSION`), with a `24.x` engine requirement

@@ -7,6 +7,13 @@ Node 24 preparation was subsequently completed locally on December 6; see the
 recorded below; remaining repairs, the Checkout migration, and independent
 retesting are still pending.
 
+December 7: [local payment isolation](deployment.md#local-payment-environment--december-7-2026)
+is implemented using the existing test credentials, a loopback-only server,
+explicit browser host configuration, and focused mock tests. The existing live
+function/build is unchanged. This is a local legacy-Checkout testing bridge;
+hosted Checkout, actual Stripe test transactions, and remote test deployment are
+still pending. The production result-handling defect remains open.
+
 Address the external WCAG 2.1 AA assessment and the [November 20 local audit](accessibility-audit-2026-11-20.md) together. Replace legacy Stripe Checkout while repairing payment entry, validation, and feedback. Preserve the static single-page main site, Payment Plans page, plain HTML/CSS/JavaScript, and small Netlify functions. No frontend framework, customer portal, billing integration, or database is needed for the proposed manual reconciliation workflow.
 
 ## Assessment scope and evidence

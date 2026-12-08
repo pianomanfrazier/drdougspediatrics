@@ -237,6 +237,11 @@ numbered findings in this report.
 
 ## Verification notes and supporting records
 
+December 7: an [isolated local payment environment](deployment.md#local-payment-environment--december-7-2026)
+is available with test-key enforcement, a visible test notice, server validation,
+and mocked result scenarios. This supports payment retesting; it does not close
+the production result-handling defect or verify actual Stripe test-card processing.
+
 Current local checks used Chromium 157 and axe-core 4.14.1, browser keyboard
 actions, accessibility-tree inspection, and visual review. Real-phone pinch zoom,
 human screen-reader/voice-control checks, and independent retesting are pending.

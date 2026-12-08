@@ -17,8 +17,23 @@ npm run lambda-build
 
 Serve the static pages with `python3 -m http.server 8000` or a similar local
 server. `npm run lambda-serve` builds, watches, and serves functions on port 9000.
-The current frontend points to the live payment endpoint; use the
-[isolated payment test setup](docs/deployment.md) before exercising checkout.
+For payment work, use the isolated local server instead:
+
+```sh
+npm run dev:payments
+```
+
+Open **http://127.0.0.1:8000**. The server reads the existing `.env` entries
+`STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY`, requires test keys, and exposes
+only the publishable key to the browser. The page displays a test-environment
+notice. Use `PAYMENT_DEV_PORT=8002 npm run dev:payments` if another port is needed.
+An ordinary static server cannot provide test configuration, so local payments
+are disabled there rather than falling back to the live endpoint.
+
+Run `npm run test:local-payments` for the focused isolation tests; these use
+synthetic keys and mocked Stripe calls. See the
+[local payment setup and verification](docs/deployment.md#local-payment-environment--december-7-2026).
+This still tests legacy Checkout; the hosted Checkout migration has not started.
 
 `npm test` remains an intentionally failing placeholder. See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
