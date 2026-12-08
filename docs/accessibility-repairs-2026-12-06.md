@@ -411,3 +411,57 @@ This supersedes the 2px ring/white-edge treatment above. The lighter #7ac6c6
 was rejected after contrast checks. The selected teal measures 4.05:1 on white,
 3.72:1 on the dialog, 3.06:1 on expanded accordion headers, and 3.04:1 on the
 footer. Video/map imagery requires separate verification without the backing.
+
+## Payment validation followup
+
+December 6, 2026. **Frontend error handling and contrast prepared locally;
+account-format confirmation still required before ADA-008/ADA-009 completion.**
+ADA-012 and ADA-022 repairs are implemented locally, awaiting independent retest.
+
+Added a real form with custom submit handling, required labels/fields, persistent
+USD/leading-zero help, field-specific Error text, associated descriptions,
+aria-invalid, a short alert summary, and first-invalid-field focus. Errors clear
+when corrected; reopening clears old validation feedback while retaining entries.
+Enter submits from either input. Instructions/errors are left aligned.
+
+The existing account check still accepts 2–5 digits, pending Ryan's requested
+confirmation. Account instructions/error guidance remain generic until its actual
+format is confirmed; do not mark ADA-008/009 closed. The amount still requires
+two decimals, now stated before entry. Zero, negative, malformed, and unsafe
+integer-cent amounts are rejected with correction guidance. Values are read at
+submission, trimmed, and converted to safe positive integer cents without floating
+point multiplication. Leading zeros in the account reference remain strings.
+No office-approved amount maximum has been established by this change.
+
+Normal input borders #737e7e measure 4.19:1 on white and 3.85:1 against the dialog.
+Error text/borders #9f2834 measure 7.43:1 on white and 6.82:1 on the dialog.
+Text explicitly identifies errors independently of red color; old red glow removed.
+These support WCAG 1.4.1, 1.4.3, and 1.4.11. Field instructions, error descriptions,
+and focus support 3.3.1, 3.3.2, and 3.3.3, subject to account-format completion.
+
+Local Chromium 157/Playwright checks at 320px and 1280px verified empty-field
+errors, persistent help, aria-invalid, first-error focus, correction clearing,
+Enter submission, and rejection of zero/negative/malformed/excess-precision/unsafe
+amounts. Mocked Checkout received the synthetic reference with its leading zeros
+and 10000 cents for 100.00. No token callback or payment endpoint was invoked.
+Targeted label/ARIA/dialog-name/contrast checks returned no violations; contrast
+had incomplete results requiring the stated manual color calculations. Reviewed
+narrow error-state screenshots. JavaScript syntax and whitespace checks passed.
+Temporary evidence is under /tmp/drdoug-accessibility-check/payment-validation.cjs.
+
+This is frontend accessibility work, not server-side payment security validation.
+The existing backend, Stripe SDK/API, Checkout flow, and broken result handling
+remain unchanged. Server validation, office-approved account/amount policies,
+convenient amount normalization, verified payment results, and duplicate handling
+remain migration work. Confirm account format, test actual screen-reader error
+announcements, software keyboards/zoom, other browsers, deployed markup, and
+isolated Stripe test-mode behavior before auditor closure.
+
+### December 7 account-format completion
+
+Ryan directed retention of the existing 2–5 digit account rule, based on the
+original implementation. Instructions and format errors now state that rule
+explicitly; numeric input mode is provided and leading zeros remain strings.
+This completes the implementation portions of ADA-008/009; the confirmation
+pending above records the earlier December 6 state. Office provenance was not
+independently verified. Independent/assistive-technology retesting remains pending.

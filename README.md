@@ -52,6 +52,9 @@ document/vendor work, and release checks. Node 24 preparation is complete, and t
 implemented locally. Title/tagline contrast work is deferred. Checkout migration
 has not started.
 
+[Payment validation followup](docs/accessibility-repairs-2026-12-06.md#payment-validation-followup)
+is implemented locally with the existing 2–5 digit account rule retained; independent retesting remains pending.
+
 ## Sections
 
 - Payment with Stripe

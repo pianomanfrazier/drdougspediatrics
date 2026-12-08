@@ -101,18 +101,26 @@
     <dialog id="payment-modal" class="modal" aria-labelledby="payment-heading">
         <h2 id="payment-heading">Make a Payment</h2>
         <button type="button" id="close-button" class="close-btn" aria-label="Close payment dialog"><span aria-hidden="true">×</span></button>
-        <div class="form-row">
-            <label for="invoice-number">Acct#:</label>
-            <input id="invoice-number" type="text" autofocus>
-        </div>
-        <div class="form-row">
-            <label for="invoice-amount">Amount:</label>
-            <input id="invoice-amount" type="text">
-        </div>
-        <button type="button" id="payment-button" class="link btn">
-            Go To Payment &nbsp;
-            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
+        <p class="payment-help">Enter your office account number and payment amount. Both fields are required.</p>
+        <form id="payment-form" novalidate>
+            <p id="payment-errors" class="field-error" role="alert" aria-atomic="true"></p>
+            <div class="form-row">
+                <label for="invoice-number">Account number</label>
+                <input id="invoice-number" type="text" inputmode="numeric" required aria-describedby="invoice-number-help invoice-number-error" autofocus>
+                <p id="invoice-number-help" class="payment-help">Enter the 2–5 digit account number provided by the office, including any leading zeros.</p>
+                <p id="invoice-number-error" class="field-error" hidden></p>
+            </div>
+            <div class="form-row">
+                <label for="invoice-amount">Amount (USD)</label>
+                <input id="invoice-amount" type="text" inputmode="decimal" required aria-describedby="invoice-amount-help invoice-amount-error">
+                <p id="invoice-amount-help" class="payment-help">Enter dollars and cents with two decimal places, such as 100.00.</p>
+                <p id="invoice-amount-error" class="field-error" hidden></p>
+            </div>
+            <button type="submit" id="payment-button" class="link btn">
+                Go To Payment &nbsp;
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </form>
     </dialog>
 
     <div class="quick-nav">

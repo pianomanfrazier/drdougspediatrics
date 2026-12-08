@@ -290,8 +290,9 @@ the following records subsequent implementation without rewriting that evidence.
 | Local finding | Current repair progress |
 | --- | --- |
 | 01, 02 | Native payment dialog now hides closed controls, names its context, focuses the account field, makes the background inert, contains forward/reverse Tab navigation, and restores trigger focus on Escape/Close. Verified locally alongside the earlier back-to-top repair; real assistive-technology/device and Stripe test-mode checks pending. |
+| 03 | Partial: text errors, associations, invalid state, first-error focus, Enter submission, and persistent USD/help text implemented locally. December 7: existing 2–5 digit account rule retained at Ryan’s direction, with explicit instructions and error guidance. Independent retest remains pending. |
 | 05 | Both viewport restrictions removed; 2× page scaling checked through browser emulation. Actual phone pinch zoom and full enlarged-layout checks remain pending. |
-| 06 | Partial: map close icon and contact-bar contrast repaired locally. The contact backing alone provides at least 5.05:1 text contrast; darkest rendered test measured 7.66:1. Title/tagline changes reverted and their contrast repair deferred at Ryan's request. Payment-control contrast, live-video, and independent retests remain open. |
+| 06 | Partial: map close icon and contact-bar contrast repaired locally. The contact backing alone provides at least 5.05:1 text contrast; darkest rendered test measured 7.66:1. Title/tagline changes reverted and their contrast repair deferred at Ryan's request. Input/error boundaries now have verified local contrast; live-video and independent retests remain open. |
 | 07 | Background-video control implemented locally: Pause stops/removes the player, Play restarts it, and reduced-motion/no-JavaScript visitors get the static photo. Keyboard, focus, narrow placement, and preference checks passed with playback stubbed. Live Vimeo/device and independent retests remain pending. |
 | 08 | Social/map names and operation retained; native payment close button now named and verified with keyboard and targeted scans. Independent/assistive-technology retests pending. |
 | 09 | Accordion followup: all 13 buttons now sit inside headings with panel relationships and synchronized expanded/hidden states. Keyboard operation, mutual closing, browser states, narrow layouts, and targeted scans verified locally; human screen-reader speech and assessor retest remain pending. |
@@ -303,7 +304,7 @@ the following records subsequent implementation without rewriting that evidence.
 
 External ADA-025's stronger Home focus outline was also checked visually and in
 computed styles. No external finding has an assessor-confirmed closure. Live motion retesting,
-title/tagline and payment-control contrast, payment, document, and vendor barriers remain open. The
+title/tagline contrast, payment processing/account-format confirmation, document, and vendor barriers remain open. The
 first batch's narrow-view check still measured a 348px document at a 320px viewport. The later
 [reflow followup](accessibility-repairs-2026-12-06.md#reflow-followup) now measures
 320px at that width, with the full contact text visible and all menu links fitting.

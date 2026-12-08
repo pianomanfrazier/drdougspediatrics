@@ -67,6 +67,13 @@ accessibility changes has not yet been confirmed in this record.
   and the names exposed by the browser. **Retest:** the descriptions convey the
   intended information with a screen reader; decorative photos remain decorative.
 
+- [x] **ADA-012 — Explain errors without relying on color.** Each error includes
+  explicit Error text, a summary, and its field association. Error text has about
+  6.82:1 contrast on the dialog; error borders have about 7.43:1 against the white
+  input. **Requirements:** WCAG 1.4.1 Use of Color (A) and 1.4.3 Contrast (Minimum)
+  (AA). **Checked:** required and invalid amount states, correction, and contrast
+  calculations. **Retest:** deployed appearance and assistive-technology feedback.
+
 - [x] **ADA-013 — Keep contact links readable over the background video.**
   The contact bar now has a translucent light backing, hover underlines, and a
   dark keyboard focus outline. The original title, tagline, and video layout
@@ -113,6 +120,12 @@ accessibility changes has not yet been confirmed in this record.
   Name (A). **Checked:** browser name, Tab focus, and Enter navigation.
   **Retest:** screen reader announces Home and voice control can identify the link
   using its visible label.
+
+- [x] **ADA-022 — Make payment controls distinguishable.** Darkened input borders
+  and error borders; retained the named dark close icon and shared focus outline.
+  **Requirement:** WCAG 1.4.11 Non-text Contrast (AA). **Checked:** normal borders
+  are about 3.85:1 against the dialog and 4.19:1 against white; error borders exceed
+  6:1 against both. **Retest:** normal, focused, and error states on the live page.
 
 - [x] **ADA-024 — Make map controls identifiable and usable.** Named the office
   marker and map region. Replaced the popup's unnamed close link with a dark,
@@ -176,12 +189,20 @@ of Color (A), rather than an additional numbered report finding.
 remains open. Their design changes were reverted on December 6 at Ryan's request;
 the contact-bar repair under ADA-013 is retained.
 
-## Findings partially addressed
+## Additional implemented payment repairs
 
-- [ ] **ADA-022 — Strengthen payment control contrast.** The payment close button
-  now has a dark icon on the light dialog surface, a larger target, and the shared
-  keyboard focus ring. **Still open:** input boundaries and error-state contrast
-  need repair. **Requirement:** WCAG 1.4.11 Non-text Contrast (AA).
+- [x] **ADA-008 — Explain payment errors and focus the first invalid field.**
+  Added field-specific text errors, aria-invalid, associated help/error text,
+  a short alert summary, correction clearing, and first-error focus. Required-field
+  and amount errors passed local browser checks. The format error now explains the retained 2–5 digit rule.
+  **Requirements:** WCAG 3.3.1 Error Identification (A) and 3.3.3 Error Suggestion (AA).
+
+- [x] **ADA-009 — Explain payment entry before submission.** Labels now identify
+  Account number and Amount (USD), both fields are marked required, and help stays
+  visible beside errors. Leading-zero and dollar/cents guidance is present.
+  The instructions explain the existing 2–5 digit rule, retained at Ryan’s
+  direction on December 7. Independent retesting remains pending.
+  **Requirement:** WCAG 3.3.2 Labels or Instructions (A).
 
 ## Remaining report findings
 
@@ -189,8 +210,6 @@ These items have not been implemented yet. Add a plain-language change summary,
 the report's WCAG mapping, and retest evidence as each is completed. The
 [remediation plan](site-update-plan.md) contains the detailed work scope.
 
-- [ ] **ADA-008, ADA-009, ADA-012:** complete payment field instructions and
-  accessible validation/error feedback alongside the Checkout upgrade.
 - [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
   current patient PDFs, then replace the authoritative live files.
 - [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative

@@ -13,22 +13,26 @@ const LAMBDA_ENDPOINT = 'https://drdoug.netlify.app/.netlify/functions/payment';
 // const STRIPE_PUBLISHABLE_KEY = 'pk_test_51MAx11Ec8kJgDWMnTVQ98MVsQBzf37f7bL0PnoW4APs6y9LMUhg8sfFyYjoVIQit5xhK7ylUoEoyozzzddzAJksj00asdMnQKa'
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51M0B4tE9w1qc3jb7BNiVdC5OIBsJpB7cQfQZjPUP8xsRrjwTU7UD8pGncXj6GxUCan38t3FvbND43dYorc5QthfK00UgXBElgR'
 
-let amount = "";
-let invoiceNumber = "";
 const description = (invoiceNumber) => 'Payment for acct# ' + invoiceNumber;
 
 const $messageBox = document.getElementById('message-box');
 
 
 const $paymentModal = document.getElementById('payment-modal');
-const $paymentButton = document.getElementById('payment-button');
+const $paymentForm = document.getElementById('payment-form');
+const $paymentErrors = document.getElementById('payment-errors');
 const $modalBtn = document.getElementById('modal-button');
 const $closeBtn = document.getElementById('close-button');
 
 const $invoiceNumber = document.getElementById('invoice-number');
 const $invoiceAmount = document.getElementById('invoice-amount');
 
-const validateAmount = (amount) => amount && /^\d+(?:\.\d{2})$/.test(amount.trim());
+const amountInCents = (amount) => {
+  if (!/^\d+\.\d{2}$/.test(amount.trim())) return null;
+  const cents = Number(amount.trim().replace('.', ''));
+  return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
+};
+const validateAmount = (amount) => amountInCents(amount) !== null;
 const validateInvoiceNumber = (number) => number && /^\d{2,5}$/.test(number.trim());
 
 const handler = (invoiceNumber, invoiceAmount) => StripeCheckout.configure({
@@ -68,19 +72,63 @@ const handler = (invoiceNumber, invoiceAmount) => StripeCheckout.configure({
   }
 });
 
+const fields = [
+  {
+    input: $invoiceNumber,
+    error: document.getElementById('invoice-number-error'),
+    validate: validateInvoiceNumber,
+    requiredMessage: 'Enter your account number.',
+    formatMessage: 'Enter 2–5 digits using numbers only, including any leading zeros.'
+  },
+  {
+    input: $invoiceAmount,
+    error: document.getElementById('invoice-amount-error'),
+    validate: validateAmount,
+    requiredMessage: 'Enter a payment amount in USD.',
+    formatMessage: value => {
+      if (!/^\d+\.\d{2}$/.test(value)) {
+        return 'Enter a positive amount with two decimal places, such as 100.00.';
+      }
+      if (Number(value) === 0) return 'Enter an amount greater than $0.00.';
+      return 'Enter a smaller amount, or contact the office for assistance.';
+    }
+  }
+];
+
+function fieldError(field) {
+  const value = field.input.value.trim();
+  if (!value) return field.requiredMessage;
+  if (field.validate(value)) return '';
+  return typeof field.formatMessage === 'function' ? field.formatMessage(value) : field.formatMessage;
+}
+
+function showFieldError(field, message) {
+  field.input.classList.toggle('error', Boolean(message));
+  field.input.setAttribute('aria-invalid', String(Boolean(message)));
+  field.error.textContent = message ? `Error: ${message}` : '';
+  field.error.hidden = !message;
+}
+
+function updateErrorSummary() {
+  const count = fields.filter(field => field.input.getAttribute('aria-invalid') === 'true').length;
+  $paymentErrors.textContent = count ? `Please correct ${count === 1 ? 'the field' : 'the fields'} marked below.` : '';
+}
+
+fields.forEach(field => {
+  field.input.addEventListener('input', () => {
+    // Validate during correction only after this field has failed submission.
+    if (field.input.getAttribute('aria-invalid') !== 'true') return;
+    showFieldError(field, fieldError(field));
+    updateErrorSummary();
+  });
+});
+
 $modalBtn.addEventListener('click', () => {
+  fields.forEach(field => showFieldError(field, ''));
+  updateErrorSummary();
   $paymentModal.showModal();
 });
 
-$invoiceNumber.addEventListener('input', (evt) => {
-  const value = evt.target.value;
-  invoiceNumber = value;
-
-})
-$invoiceAmount.addEventListener('input', (evt) => {
-  const value = evt.target.value;
-  amount = value;
-})
 $paymentModal.addEventListener('keydown', (event) => {
   if (event.key !== 'Tab') return;
   const controls = [...$paymentModal.querySelectorAll('button, input, a[href], [tabindex]')]
@@ -100,29 +148,22 @@ $closeBtn.addEventListener('click', () => {
   $paymentModal.close();
 });
 
-$paymentButton.addEventListener('click', () => {
-  // check if valid form
-  if (validateAmount(amount) && validateInvoiceNumber(invoiceNumber)) {
-    $invoiceAmount.classList.remove('error');
-    $invoiceNumber.classList.remove('error');
-
-    $paymentModal.close();
-
-    const fmtAmount = parseInt(amount.replace('.', ''))
-    handler(invoiceNumber, fmtAmount).open({
-      amount: fmtAmount,
-      name: "Dr. Doug's Pediatric Dentistry",
-      description: description(invoiceNumber)
-    });
-  } else {
-    $invoiceAmount.classList.remove('error');
-    $invoiceNumber.classList.remove('error');
-    // display errors
-    if (!validateAmount(amount)) {
-      $invoiceAmount.classList.add('error');
-    }
-    if (!validateInvoiceNumber(invoiceNumber)) {
-      $invoiceNumber.classList.add('error');
-    }
+$paymentForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  fields.forEach(field => showFieldError(field, fieldError(field)));
+  updateErrorSummary();
+  const firstInvalid = fields.find(field => field.input.getAttribute('aria-invalid') === 'true');
+  if (firstInvalid) {
+    firstInvalid.input.focus();
+    return;
   }
+
+  const invoiceNumber = $invoiceNumber.value.trim();
+  const fmtAmount = amountInCents($invoiceAmount.value);
+  $paymentModal.close();
+  handler(invoiceNumber, fmtAmount).open({
+    amount: fmtAmount,
+    name: "Dr. Doug's Pediatric Dentistry",
+    description: description(invoiceNumber)
+  });
 });
