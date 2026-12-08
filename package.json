@@ -11,11 +11,11 @@
     "lint:js": "eslint . --max-warnings 0",
     "lint:html": "html-validate \"**/*.html\"",
     "lint:css": "stylelint \"**/*.{css,html}\" --max-warnings 0",
-    "lambda-serve": "netlify-lambda serve lambda-src",
-    "lambda-build": "netlify-lambda build lambda-src",
+    "lambda-serve": "netlify-lambda serve lambda-src --config webpack.functions.cjs",
+    "lambda-build": "netlify-lambda build lambda-src --config webpack.functions.cjs",
     "dev:payments": "node scripts/prepare-local-payments.cjs",
     "test": "npm run test:payments && npm run test:browser",
-    "test:payments": "node tests/payment-results.test.cjs && node tests/payment-config.test.cjs",
+    "test:payments": "node tests/payment-results.test.cjs && node tests/checkout.test.cjs && node tests/payment-config.test.cjs",
     "test:browser": "RUN_STRIPE_TESTS=0 playwright test",
     "test:stripe": "RUN_STRIPE_TESTS=1 playwright test"
   },
@@ -32,7 +32,6 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.58.2",
-    "dotenv": "^16.0.3",
     "eslint": "^10.16.0",
     "eslint-plugin-html": "^8.2.1",
     "globals": "^17.15.0",
@@ -40,8 +39,11 @@
     "netlify-cli": "22.3.0",
     "netlify-lambda": "^2.0.15",
     "postcss-html": "^2.0.1",
-    "stripe": "^11.5.0",
     "stylelint": "^18.2.0",
     "stylelint-config-recommended": "^19.1.0"
+  },
+  "dependencies": {
+    "dotenv": "16.0.3",
+    "stripe": "23.2.0"
   }
 }

@@ -525,3 +525,147 @@ explicitly; numeric input mode is provided and leading zeros remain strings.
 This completes the implementation portions of ADA-008/009; the confirmation
 pending above records the earlier December 6 state. Office provenance was not
 independently verified. Independent/assistive-technology retesting remains pending.
+
+## Title and tagline followup
+
+December 8, 2026. **Local finding 06 title/tagline contrast implemented and
+verified locally; deployment, real-device/live-video checks, and assessor retest
+remain pending.** This resumes the work deferred on December 6 at Ryan's request.
+Requirements: WCAG 1.4.3 Contrast (Minimum), 1.4.4 Resize Text, 1.4.10 Reflow,
+and 1.4.12 Text Spacing for the changed text.
+
+The existing gray video overlay is now `rgba(182,182,182,0.75)` rather than 0.6,
+and the title/tagline use near-black `#111`. Only the backing has transparency;
+the text stays fully opaque. Mobile sizes increase from 1.7em/1em to
+**2.2em/1.5em** (38.72px/26.4px at default settings). At the existing 830px
+breakpoint, the title/tagline use **5em/3em** (88px/52.8px). Unitless line heights
+of 1.15/1.3 scale with the fonts. The title area has horizontal padding and an
+emergency word-wrap opportunity for very large text.
+
+Verification used Chromium 157.0.8103.78, Playwright 1.65.1, and axe-core 4.14.1
+with cached public styles/fonts/Leaflet resources. Third-party documents and map
+tiles were stubbed; uncached external requests and non-GET/HEAD requests were
+blocked. No live video or payment provider was exercised.
+
+- Normal layouts fit without document overflow at 320, 375, 390, 768, 829, 830,
+  1000, 1001, 1280, 1600, and 1920 CSS pixels. Heading and tagline text fragments
+  stay within their container and the two elements do not overlap. Reviewed
+  screenshots at 320, 390, 830, and 1920px.
+- At 320 and 1280px, black, white, and striped simulated video frames were
+  captured with the title/tagline hidden while retaining layout. Background
+  pixels under the text reached a minimum of RGB(136,136,136), yielding
+  **5.33:1** against `#111`. White frames yielded **11.29:1**. The theoretical
+  darkest composite is 136.5 per channel; conservative rendered rounding was
+  used for the reported minimum. This exceeds the 3:1 large-text threshold and
+  4.5:1 normal-text threshold across any underlying video color.
+- Both text elements fit at 200% root font sizing at 320 and 1280px. At 1280px
+  the document also fits. At 320px plus 200% root sizing, unrelated page content
+  causes a 522px document width; restoring the original hero styles reproduced
+  the same 522px width. This additional combined stress check is a remaining
+  whole-page limitation, not a clean whole-page pass. Root font sizing and a
+  320px viewport do not constitute actual browser-zoom or phone-pinch testing.
+- Increased line height (1.5), letter spacing (0.12em), word spacing (0.16em),
+  and paragraph bottom margin (2em) fit at 320 and 1280px without overflow or
+  heading/tagline overlap. All four contact links retain keyboard focus and
+  Enter on Hours navigates correctly at both widths. Payment Plans retains its
+  previous desktop h1 size and fits at 1280px.
+- Focused WCAG A/AA axe scans of the title area at 320 and 1280px reported no
+  violations; contrast remained incomplete because of the background image.
+  The compositing calculation and rendered-pixel checks provide the manual
+  contrast evidence. `npm run lint` passed under Node 24.18.1.
+
+Temporary evidence is `/tmp/drdoug-accessibility-check/hero-2026-12-08.cjs`,
+`hero-2026-12-08.json`, `hero-2026-12-08-pixels.json`, and related screenshots.
+No maintained tests or dependencies were added for this CSS change. These
+component checks do not establish whole-page conformance. Actual browser zoom,
+physical devices, live playback, additional browsers, and independent retest
+remain pending. Historical findings and the earlier deferral above remain as
+dated evidence.
+
+### Same-day color and desktop-width refinement
+
+Ryan requested softer text and a less wide desktop title. The current color is
+the site's original charcoal `#303636` (`var(--text-dark)`), with the 0.75 gray
+overlay retained. Desktop title/tagline sizes are now **4em/2.5em** (70.4px/44px).
+The title's measured single-line width at 1920px decreased from 1222.8px to
+978.1px, about 20%. Mobile remains **2.2em/1.5em** (38.72px/26.4px); both exceed
+the 24px threshold for large text, even without relying on bold weight.
+
+Repeated the same focused browser checks with the refined styles. Normal
+layouts fit at all 11 widths, title/tagline fit with 200% root text sizing and
+increased text spacing, and contact keyboard checks pass. Whole-page overflow
+at 320px plus 200% root sizing still measures 522px with both current and original
+hero styles. Twelve rendered-pixel checks of black, white, and patterned
+backgrounds at 320 and 1280px give a **3.47:1** minimum and **7.35:1** over white,
+meeting the 3:1 large-text AA requirement for these sizes. This supersedes the
+initial iteration's color, desktop sizes, and contrast figures above. This color
+does not guarantee the 4.5:1 normal-text threshold and should remain scoped to
+the large hero text. Targeted axe scans have no violations and retain the two
+contrast-incomplete nodes, addressed by the rendered-pixel checks. Full lint
+passes under Node 24.18.1.
+
+Temporary evidence: `/tmp/drdoug-accessibility-check/hero-softened-2026-12-08.cjs`,
+its JSON/screenshots, and `hero-softened-2026-12-08-pixels.json`. Deployment,
+actual browser zoom/devices/live-video checks, and assessor confirmation remain
+pending; these are component results, not whole-page conformance.
+
+## Transparent top-bar followup
+
+December 8, 2026. Ryan requested a less prominent contact-bar background. Removed
+the separate translucent white background from `.top-bar` and darkened only its
+links to `#1a1a1a`. The hero title/tagline retain their softer charcoal. The bar
+now relies on the shared `rgba(182,182,182,0.75)` video overlay for its contrast;
+reducing that overlay needs a new contrast check. A scoped `:focus-visible`
+outline-color override uses the contact text color, preserving the shared 4px
+flush ring's width and placement while ensuring contrast against the video.
+
+This supersedes the December 6 white-backing design under ADA-013/local finding
+06. Local contrast and layout verification passed; deployment, actual video,
+real-device/browser zoom, and independent retesting remain pending.
+
+- Chromium 157.0.8103.78/Playwright 1.65.1 checks fit all contact links at 320,
+  375, 390, 768, 829, 830, 1000, 1001, 1280, 1600, and 1920 CSS pixels. Reviewed
+  mobile and desktop screenshots. The bar's computed background is transparent.
+- At 320 and 1280px, 24 rendered-pixel checks under the four links across black,
+  white, and patterned backgrounds give at least **4.91:1** for `#1a1a1a` text,
+  exceeding its 4.5:1 normal-text requirement. White frames give **10.40:1**.
+  The same dark focus-ring color exceeds the 3:1 non-text threshold.
+- Tab reaches all four links with a visible dark ring; hover underlines remain,
+  and Enter on Hours navigates correctly. At 1280px with 200% root text sizing
+  the document/contact links fit; increased text spacing fits at 320px.
+- The focused WCAG A/AA scan reports no violations and four contrast-incomplete
+  nodes; compositing and rendered pixels supply the contrast evidence. Full
+  lint passed under Node 24.18.1, with CSS lint repeated after the focus change.
+
+The isolated browser harness uses cached fonts/styles/Leaflet resources, stubbed
+third-party frames/map tiles, and blocks uncached external resources and
+non-GET/HEAD requests. It does not verify actual video playback or vendor
+content. Temporary evidence is under `/tmp/drdoug-accessibility-check/` in
+`topbar-transparent-2026-12-08.cjs`, its JSON/screenshots, and
+`topbar-transparent-2026-12-08-pixels.json`. No dependencies or maintained tests
+were added. These are component checks, not whole-page conformance.
+
+## Right-aligned video-control followup
+
+December 8, 2026. At Ryan's request, the circular play/pause button now sits at
+the far right of the contact row instead of beneath it. The existing script
+already places it inside the contact bar. CSS now uses that flex layout, lets
+the contact group shrink/wrap in its own space, and keeps the button at 40px
+with a 1rem right margin. A dark focus-ring color maintains contrast over the
+video while preserving the shared 4px ring width and flush placement.
+
+Focused Chromium 157.0.8103.78/Playwright 1.65.1 checks passed at 11 widths from
+320–1920px: the button stays inside the header, to the right of all contact
+content, without overlap or document overflow. Mobile and desktop screenshots
+were reviewed. At 1280px with 200% root text sizing and at 320px with increased
+text spacing, links and button fit. Tab reaches the control after the four
+contact links; Enter pauses, Space plays, focus is retained, and the button
+does not shift between states. Reduced-motion initial load/preference changes,
+explicit play, and retained pause also pass. Full lint passed under Node 24.18.1.
+
+Evidence is `/tmp/drdoug-accessibility-check/video-right-2026-12-08.cjs`, its JSON,
+and screenshots. The harness uses cached public assets, stubs third-party frames
+and tiles, and blocks external playback/payment requests. Actual playback,
+physical-device/browser zoom, deployment, and independent checks remain pending
+under ADA-014/local finding 07. No JavaScript, markup, dependencies, or maintained
+tests were changed for this positioning adjustment.

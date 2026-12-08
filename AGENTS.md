@@ -26,7 +26,7 @@
 
 - Preserve customer entry of the office account reference and payment amount, with manual staff reconciliation. Do not imply a balance lookup exists.
 - Treat account references as strings, preserving leading zeros. Validate account references and amounts on the server and use integer USD cents.
-- The planned replacement is server-created Stripe Checkout Sessions with hosted checkout. Verify current official Stripe documentation and supported versions when implementation begins.
+- Hosted checkout uses server-created Stripe Checkout Sessions. Verify current official Stripe documentation and supported versions when changing this integration. Retain the legacy `payment` endpoint for cached pages until the frontend cutover and cache window are verified.
 - Ensure the office reference reaches the underlying payment, not just the Checkout Session. Keep secret keys server-side.
 - Verify payment status server-side before displaying success. Handle cancellation, confirmed failure, and an uncertain result separately; prevent accidental duplicate submissions.
 - Use Stripe test mode or mocks for verification. Do not submit live payments as a routine test.

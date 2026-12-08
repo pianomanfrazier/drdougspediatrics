@@ -1,7 +1,8 @@
 require('dotenv').config();
 
 const secretKey = process.env.STRIPE_SECRET_KEY;
-const stripe = require('stripe')(secretKey);
+// Retain the legacy API contract for cached pages during the hosted cutover.
+const stripe = require('stripe')(secretKey, { apiVersion: '2022-11-15' });
 const liveMode = /^(sk|rk)_live_/.test(secretKey || '');
 const headers = {
   'Access-Control-Allow-Origin': '*',

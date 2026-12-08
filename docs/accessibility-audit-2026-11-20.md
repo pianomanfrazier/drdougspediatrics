@@ -332,3 +332,28 @@ is deferred at Ryan's request.
 Simulated video extremes and local keyboard/layout checks passed. Targeted
 contrast scans reported incomplete results, which received rendered-pixel review;
 actual video playback was excluded from those checks.
+
+## December 8 title/tagline addendum
+
+Ryan requested resuming the deferred title/tagline work. The gray overlay now
+uses 0.75 opacity, and mobile/desktop fonts are larger with scalable line spacing
+and wrapping. A same-day refinement softened `#111` to `#303636` and reduced
+desktop title/tagline sizes to 4em/2.5em; mobile retains 2.2em/1.5em. All qualify
+as large text. Rendered black/white/patterned background checks establish at
+least **3.47:1** contrast for the refined color, exceeding the 3:1 large-text
+requirement for this portion of local finding 06. Normal layouts fit from
+320–1920px; enlarged text and spacing checks pass for the title/tagline.
+Combining a 320px viewport with 200% root font sizing still gives a 522px
+document due to other content; the original hero styles reproduce it. This
+does not establish whole-page conformance or close the full finding. Deployment,
+actual zoom/devices/live-video checks, and independent retest remain pending.
+See the [December 8 verification record](accessibility-repairs-2026-12-06.md#title-and-tagline-followup).
+
+December 8 contact-bar refinement: the separate white backing was removed at
+Ryan's request. Contact links and their keyboard focus-ring color now use
+`#1a1a1a` over the shared 0.75 gray video overlay. Rendered black/white/patterned
+background checks establish at least **4.91:1** text contrast, exceeding 4.5:1.
+Responsive layouts, text enlargement/spacing, and keyboard checks pass locally.
+This supersedes the earlier white-backing design for ADA-013/local 06 and depends
+on the retained shared overlay. Deployment, real-device/live-video, and assessor
+checks remain pending; see the [transparent-bar record](accessibility-repairs-2026-12-06.md#transparent-top-bar-followup).

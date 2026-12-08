@@ -20,8 +20,8 @@ test('only known production origins keep the existing live configuration', async
   for (const origin of ['https://drdougspediatrics.com', 'https://www.drdougspediatrics.com', 'https://drdoug.netlify.app']) {
     const result = await browserConfig(origin);
     assert.equal(result.config.mode, 'live');
-    assert.ok(result.config.publishableKey.startsWith('pk_live_'));
-    assert.equal(result.config.endpoint, 'https://drdoug.netlify.app/.netlify/functions/payment');
+    assert.ok(!('publishableKey' in result.config));
+    assert.equal(result.config.endpoint, 'https://drdoug.netlify.app/.netlify/functions/checkout');
     assert.equal(result.requests, 0);
   }
   for (const origin of ['https://random.netlify.app', 'https://drdougspediatrics.com.example.invalid', 'file:///index.html']) {
@@ -33,8 +33,8 @@ test('only known production origins keep the existing live configuration', async
 test('localhost requires public test settings and the local payment endpoint', async () => {
   for (const origin of ['http://localhost:8888', 'http://127.0.0.1:8888']) {
     assert.deepEqual((await browserConfig(origin)).config, mockConfig);
-    for (const config of [{}, { ...mockConfig, mode: 'live' }, { ...mockConfig, publishableKey: 'pk_live_fixture' },
-      { ...mockConfig, endpoint: 'https://drdoug.netlify.app/.netlify/functions/payment' }]) {
+    for (const config of [{}, { ...mockConfig, mode: 'live' }, { ...mockConfig, endpoint: 'https://evil.invalid' },
+      { ...mockConfig, endpoint: 'https://drdoug.netlify.app/.netlify/functions/checkout' }]) {
       assert.equal((await browserConfig(origin, config)).config.mode, 'disabled');
     }
     assert.equal((await browserConfig(origin, mockConfig, true)).config.mode, 'disabled');
@@ -43,9 +43,9 @@ test('localhost requires public test settings and the local payment endpoint', a
 
 test('local test configuration rejects missing/live keys and exposes no secret', () => {
   const env = { STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture', STRIPE_SECRET_KEY: 'sk_test_fixture' };
-  for (const bad of [{}, { ...env, STRIPE_PUBLISHABLE_KEY: 'pk_live_fixture' },
+  for (const bad of [{},
     { ...env, STRIPE_SECRET_KEY: 'sk_live_fixture' }, { ...env, STRIPE_SECRET_KEY: 'sk_test_bad key' }]) {
-    assert.throws(() => testConfig(bad), /test publishable key and test secret key/);
+    assert.throws(() => testConfig(bad), /test secret key/);
   }
   assert.deepEqual(testConfig(env), mockConfig);
   assert.ok(!JSON.stringify(testConfig(env)).includes(env.STRIPE_SECRET_KEY));
@@ -53,7 +53,7 @@ test('local test configuration rejects missing/live keys and exposes no secret',
 });
 
 test('local function refuses Stripe execution outside local test mode', async () => {
-  const functionSource = fs.readFileSync(require.resolve('./local-functions/payment.js'), 'utf8');
+  const functionSource = fs.readFileSync(require.resolve('./local-functions/checkout.js'), 'utf8');
   for (const env of [{}, { NETLIFY_DEV: 'true', PAYMENT_TEST_MOCKS: '1' },
     { NETLIFY_DEV: 'true', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture', STRIPE_SECRET_KEY: 'sk_live_fixture' }]) {
     let handlerCalls = 0;
@@ -97,16 +97,16 @@ test('routine browser configuration cannot select real Stripe tests or read dote
   const optIn = { RUN_STRIPE_TESTS: '1', STRIPE_SECRET_KEY: 'sk_test_fixture', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture' };
   assert.equal(configure(optIn).config.testMatch, 'stripe.spec.cjs');
   assert.equal(configure(optIn).config.webServer.env.PAYMENT_TEST_MOCKS, '0');
-  assert.throws(() => configure({ ...optIn, STRIPE_SECRET_KEY: 'sk_live_fixture' }), /test publishable key and test secret key/);
+  assert.throws(() => configure({ ...optIn, STRIPE_SECRET_KEY: 'sk_live_fixture' }), /test secret key/);
 });
 
 test('explicit local test mode delegates to the production handler', async () => {
-  const functionSource = fs.readFileSync(require.resolve('./local-functions/payment.js'), 'utf8');
+  const functionSource = fs.readFileSync(require.resolve('./local-functions/checkout.js'), 'utf8');
   const env = { NETLIFY_DEV: 'true', STRIPE_SECRET_KEY: 'sk_test_fixture', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture' };
   const exports = {}; let forwarded;
   vm.runInNewContext(functionSource, { exports, process: { env }, require: name => {
     if (name.endsWith('test-config.cjs')) return { testConfig };
-    assert.equal(name, '../../lambda-src/payment.js');
+    assert.equal(name, '../../lambda-src/checkout.js');
     return { handler: async event => { forwarded = event; return { statusCode: 200 }; } };
   } });
   const event = { httpMethod: 'POST', body: '{}' };

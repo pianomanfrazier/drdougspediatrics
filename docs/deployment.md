@@ -1,5 +1,135 @@
 # Hosting and payment test setup
 
+## Hosted Checkout: current setup
+
+December 8, 2026. Hosted Checkout is implemented locally on the
+`hosted-stripe-checkout` branch; nothing has been deployed. The historical setup
+and verification records below describe earlier versions.
+
+The current browser calls `/.netlify/functions/checkout` locally and
+`https://drdoug.netlify.app/.netlify/functions/checkout` on the three existing live
+origins. No browser publishable key or legacy `checkout.js` popup is used. The
+server creates a card-only USD Checkout Session and redirects to Stripe's hosted
+page. Stripe SDK **23.2.0** uses API **2026-11-18.endive**. That API requires
+`allowed_payment_method_types`, rather than the removed creation parameter
+`payment_method_types`. Adaptive currency conversion is disabled, quantities are
+fixed, and capture is automatic. Node 24 remains pinned.
+
+The office account rule remains 2–5 digits, including leading zeros; ordinary
+amounts such as `100`, `100.5`, and `100.50` normalize to integer USD cents.
+The technical Stripe range is $0.50–$999,999.99; office-specific limits remain
+unconfirmed. Customers review the reference and amount before leaving the site.
+The reference reaches the Session's `client_reference_id` and metadata, plus
+`payment_intent_data.metadata.account_number` and its description. Staff still
+reconcile Stripe payments manually. There is no balance lookup, ledger write,
+automated fulfillment, or webhook-dependent processing in this scope.
+
+Local commands:
+
+```sh
+nvm use
+npm ci
+npx playwright install chromium
+npm test
+```
+
+For manual hosted Checkout checks or explicit API integration tests, the ignored
+`.env` needs only `STRIPE_SECRET_KEY=sk_test_your_key` (a suitably permitted
+`rk_test_` key is also accepted). An existing publishable key may remain in the
+file but is unused. Use `npm run dev:payments` for localhost:8888, or
+`npm run test:stripe` for the opt-in API suite. The latter creates/expires unpaid
+test Sessions and makes a $1 **test-mode** legacy charge; no live keys are
+accepted. The local Netlify launcher and private-file exclusions remain in use.
+
+`npm test` uses mocks, reads no dotenv keys, and performs no Stripe requests.
+Backend tests verify Session parameters, payment/reference propagation, paid and
+captured status checks, tampering, mode/origin validation, cancellation races,
+idempotency, and local creation limits. Browser tests cover review/editing,
+normalization, hosted navigation/return, focus, reload/back recovery, cancellation,
+unknown results, and secret/file isolation. The real test API checks Session
+creation, same-key reuse, expiration, stale-response protection, invalid input,
+untrusted origins, and the retained legacy endpoint under the upgraded SDK.
+
+Only opaque attempt/Session IDs and a timestamp persist in session storage.
+Account references, amounts, payer details, and card data are not persisted.
+Success returns carry the Session ID and opaque attempt ID; the page removes
+them from the address bar and uses a strict-origin referrer policy. Status calls
+bind those IDs to this integration and verify mode, currency, amount, underlying
+PaymentIntent metadata, and the paid/captured charge. A return URL flag alone
+cannot establish success. Pending/unknown results stay locked and provide a
+recheck action and office contact. Open Sessions can be resumed or cancelled;
+cancellation expires the Session and re-reads it before allowing a new attempt.
+An unresolved legacy payment lock also survives the migration.
+
+Creation retries reuse one key. An unfinished creation without a saved Session
+ID can be restarted after reload: the page never delivered a Checkout URL,
+because it must persist that ID before navigating. Keys older than 23 hours are
+not replayed as creations. Protection is per browser tab/attempt, not a global
+office balance or cross-device duplicate-payment check.
+
+The creation endpoint has a bounded **warm-instance** limit of ten distinct
+attempts per IP per ten minutes, allowing same-key retries. It is best effort,
+not a distributed rate limit. Confirm/configure appropriate provider-wide limits
+before production release; CORS is not authentication or full abuse prevention.
+
+The existing `netlify-lambda` build uses `webpack.functions.cjs` to leave Stripe
+external: webpack 4 cannot parse the current SDK. Stripe and dotenv are runtime
+dependencies. The generated `lambda/` artifacts remain build output; Netlify's
+local packaging was checked to include SDK 23.2.0 in both function zip files.
+The legacy `payment` endpoint is retained with API version **2022-11-15** so
+cached HostGator pages keep their contract during rollout. It should be retired
+only after the frontend cutover and cache window are verified.
+
+Release order and remaining checks:
+
+1. Complete a hosted test-card payment and cancellation locally. Check keyboard,
+   mobile/zoom and screen-reader behavior, return/recheck feedback, receipt email
+   settings, and the account reference on the actual underlying payment. A
+   successful unpaid Session API test does not prove these UI/paid-path checks.
+2. Review Netlify runtime/key configuration, provider rate limits, and rollback.
+   Do not change the production secret key to a test key or change account-wide
+   Stripe API defaults merely to run this code.
+3. Deploy the new backend with **both** `checkout` and `payment` functions first.
+   Verify packaging/runtime on that deployment. Then upload `index.html`,
+   `assets/payment-config.js`, `assets/payment.js`, and `assets/style.css` to
+   HostGator together, preserving all PDF exclusions described below. The script
+   URLs are cache-versioned. Keep the previous release available for rollback.
+4. Repeat non-charging smoke/accessibility checks on the deployed version and
+   arrange independent assessor retesting. Do not make a live payment as a
+   routine deployment check.
+
+Dependency review: the Stripe SDK itself has no advisory in the checked audit;
+the existing CLI/webpack/netlify-lambda toolchain still has advisories. Do not
+treat a clean runtime build as a clean dependency audit. Broader tooling updates
+remain separate work; no force audit fix was applied.
+
+December 8 completeness verification: **24 unit/configuration tests, 25 mocked
+Chromium browser tests, and 3 Stripe test-API checks passed** under Node 24.18.1.
+Lint, the function build, and whitespace checks passed. Netlify packaged both
+functions with Stripe 23.2.0; the extracted packages loaded and passed non-payment
+handler smoke checks. Cached-page/Back recovery was verified against newer saved
+attempts and legacy unresolved payments. Unrelated hero/contact-bar refinements
+in the shared workspace were preserved.
+
+The test-API suite created/expired unpaid Checkout Sessions and made synthetic
+legacy test charges; it did not complete the new hosted card-entry/paid-return
+flow. That manual flow, real assistive-technology/mobile checks, office record
+verification, production configuration review, and deployment remain outstanding.
+No live payment, deployment, or account-wide Stripe setting change was made.
+
+Ryan subsequently confirmed these test keys belong to the FrazierPianoStudio
+sandbox. The API and hosted-page checks verify the integration in that sandbox;
+they do not verify Dr. Doug's account branding, enabled payment methods, receipt
+settings, or live-key ownership. Confirm the intended office account and its
+configuration before production release.
+
+References: [Stripe migration](https://docs.stripe.com/payments/checkout/migration),
+[Session creation](https://docs.stripe.com/api/checkout/sessions/create),
+[verified returns and fulfillment distinction](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=stripe-hosted),
+[Session expiration](https://docs.stripe.com/api/checkout/sessions/expire).
+
+## Historical setup and verification
+
 Recorded November 20, 2026. **Status: documentation only. Test credentials, deployment automation, and hosting changes have not been configured.**
 
 December 6 update: Node 24.18.1 is now pinned in `.nvmrc` and

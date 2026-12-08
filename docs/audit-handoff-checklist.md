@@ -241,10 +241,24 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 
 The checklist covers all 26 report IDs. There is no ADA-005 in the assessment.
 Legacy payment-result feedback is repaired locally as recorded above. Hosted
-Checkout return/cancel recommendations remain part of the deferred migration;
-they are not additional numbered findings in this report.
+Checkout return/cancel handling is now implemented locally as described below;
+manual hosted payment checks and deployment remain pending. These are not
+additional numbered findings in this report.
 
 ## Before auditor retest
+
+December 8 hosted Checkout followup: the account/amount dialog now includes a
+review and Edit details step before redirecting to Stripe's hosted payment page.
+Amounts such as `100`, `100.5`, and `100.50` are accepted. Result status is verified
+server-side; open Sessions can be resumed or expired before starting again, and
+pending/unknown results offer a recheck while retaining duplicate protection.
+This supports the existing payment instructions, error, dialog and status-message
+work (ADA-008/009/012/017 and local finding 04), with a review/correction step
+supporting WCAG 3.3.4 Error Prevention (Financial). It is not another numbered
+external finding. Source/build, mocked browser, and Stripe test-API verification
+are recorded in the [current setup](deployment.md#hosted-checkout-current-setup).
+Manual hosted card entry, screen-reader speech, mobile/zoom, office reconciliation,
+deployment and independent assessor verification remain pending.
 
 December 7 automated-testing followup: `npm test` now provides maintained payment
 unit/configuration and mocked Chromium checks through Netlify Dev, including

@@ -5,6 +5,7 @@
     <title>Dr. Doug's Pediatric Dentistry | We make dentistry fun</title>
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta charset="utf-8">
+    <meta name="referrer" content="strict-origin">
     <meta name="author" content="Dr. Doug Fryer">
     <meta name="description"
         content="Our office is designed for kids to have some fun and relax! Dr. Doug is easy going and has extra training in caring for infants, children and adolescents.">
@@ -104,6 +105,7 @@
         <p class="payment-help">Enter your office account number and payment amount. Both fields are required.</p>
         <form id="payment-form" novalidate>
             <p id="payment-errors" class="field-error" role="alert" aria-atomic="true"></p>
+            <div id="payment-entry">
             <div class="form-row">
                 <label for="invoice-number">Account number</label>
                 <input id="invoice-number" type="text" inputmode="numeric" required aria-describedby="invoice-number-help invoice-number-error" autofocus>
@@ -113,13 +115,20 @@
             <div class="form-row">
                 <label for="invoice-amount">Amount (USD)</label>
                 <input id="invoice-amount" type="text" inputmode="decimal" required aria-describedby="invoice-amount-help invoice-amount-error">
-                <p id="invoice-amount-help" class="payment-help">Enter dollars and cents with two decimal places, such as 100.00.</p>
+                <p id="invoice-amount-help" class="payment-help">Enter dollars and cents, such as 100.00.</p>
                 <p id="invoice-amount-error" class="field-error" hidden></p>
             </div>
             <button type="submit" id="payment-button" class="link btn">
-                Go To Payment &nbsp;
+                Review payment &nbsp;
                 <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
+            </div>
+            <div id="payment-review" hidden>
+                <p id="payment-review-details"></p>
+                <p class="payment-help">You will continue to Stripe to enter your card details securely.</p>
+                <button type="button" id="payment-confirm" class="link btn">Continue to secure payment</button>
+                <button type="button" id="payment-edit">Edit details</button>
+            </div>
         </form>
     </dialog>
 
@@ -194,9 +203,15 @@
     </div><!-- VIDEO CONTAINER-->
 
     <p id="payment-environment" class="text-center" hidden>Test mode — no real money will be charged.</p>
-    <div id="payment-feedback" class="payment-feedback">
+    <div id="payment-feedback" class="payment-feedback" tabindex="-1">
         <p id="payment-status" role="status" aria-atomic="true"></p>
         <p id="payment-followup" hidden>Call the office at <a href="tel:435-792-3033">(435)&nbsp;792&#8209;3033</a> for help confirming your payment.</p>
+        <div id="payment-actions">
+            <a id="payment-resume" hidden>Continue secure checkout</a>
+            <button type="button" id="payment-cancel" hidden>Cancel this payment</button>
+            <button type="button" id="payment-recheck" hidden>Check payment status</button>
+            <button type="button" id="payment-retry" hidden>Try opening checkout again</button>
+        </div>
     </div>
     <nav>
         <ul>
@@ -706,9 +721,8 @@
         </div>
     </footer>
 
-    <script src="https://checkout.stripe.com/checkout.js"></script>
-    <script src="/assets/payment-config.js?v=20261207-local"></script>
-    <script src="/assets/payment.js?v=20261207-local"></script>
+    <script src="/assets/payment-config.js?v=20261208-checkout"></script>
+    <script src="/assets/payment.js?v=20261208-checkout"></script>
     <script src="/assets/map.js"></script>
     <script src="/assets/btt-btn.js"></script>
     <script src="/assets/background-video.js"></script>

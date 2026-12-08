@@ -54,7 +54,8 @@ h1 {
 .tagline {
     font-family: "Noto Sans JP", sans-serif;
     font-weight: 700;
-    font-size: 1.0em;
+    font-size: 1.5em;
+    line-height: 1.3;
 }
 h2 {
     font-size: 2.1em;
@@ -71,7 +72,7 @@ h2 {
         font-size: 3em; 
     }
     .tagline {
-        font-size: 2.1em;
+        font-size: 2.5em;
     }
 }
 
@@ -137,11 +138,11 @@ a svg {
 }
 .top-bar {
     position: relative;
-    background-color: rgba(255, 255, 255, 0.65);
     padding-bottom: 1em;
     text-align: left;
 }
 .top-bar > div {
+    flex: 1;
     min-width: 0;
     max-width: 100%;
 }
@@ -149,7 +150,8 @@ a svg {
 .top-bar a {
     display: inline-flex;
     align-items: center;
-    color: var(--text-dark);
+    /* Normal-size text needs 4.5:1 over the 0.75 gray video overlay. */
+    color: #1a1a1a;
     font-weight: 700;
     margin: 0 1em;
     max-width: calc(100% - 2em);
@@ -158,6 +160,10 @@ a svg {
 .top-bar a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+}
+.top-bar a:focus-visible {
+    /* Keep the focus ring visible against every video frame too. */
+    outline-color: currentColor;
 }
 .top-bar a span, .footer a span {
     min-width: 0;
@@ -189,6 +195,29 @@ a svg {
 .payment-feedback a {
     color: inherit;
     text-decoration: underline;
+}
+#payment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+#payment-actions:has(:not([hidden])) {
+    margin-top: 0.75rem;
+}
+#payment-actions button, #payment-edit {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-dark);
+    font: inherit;
+    cursor: pointer;
+}
+#payment-confirm {
+    margin: 0 0 1rem;
+    box-sizing: border-box;
+    max-width: 100%;
 }
 dialog#payment-modal {
     box-sizing: border-box;
@@ -327,7 +356,8 @@ input.error {
 }
 
 #video-container {
-    background-color: rgba(182, 182, 182, 0.6);
+    /* With #303636 hero text, even a black frame exceeds 3:1 for large text. */
+    background-color: rgba(182, 182, 182, 0.75);
 
     position: relative;
     min-height: 100vh;
@@ -367,9 +397,9 @@ input.error {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    position: absolute;
-    top: calc(100% + 12px);
-    right: 1rem;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin: -8px 1rem 0 0.5rem;
     width: 40px;
     height: 40px;
     max-width: calc(100% - 2rem);
@@ -398,6 +428,7 @@ input.error {
 }
 #video-toggle:focus-visible {
     background: #fafafa;
+    outline-color: #1a1a1a;
 }
 #video-toggle .video-label {
     position: absolute;
@@ -472,6 +503,18 @@ nav a:active, nav a:hover {
 }
 .hero-title {
     margin: 4em 0 6em 0;
+    padding: 0 1rem;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+.hero-title h1 {
+    font-size: 2.2em;
+    line-height: 1.15;
+}
+@media screen and (min-width: 830px) {
+    .hero-title h1 {
+        font-size: 4em;
+    }
 }
 .section {
     max-width: 90em;

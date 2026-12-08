@@ -1,11 +1,13 @@
 # Accessibility remediation and Stripe Checkout plan
 
-Updated December 7, 2026. **Status: first accessibility repair batch, accordion, map, reflow, contact-bar contrast, motion, uniform focus, payment-dialog, validation, and legacy payment-result followups implemented locally; title/tagline contrast deferred at Ryan's request. Checkout migration is deferred separately; independent retesting has not started. No assessor-confirmed closures yet.**
+Updated December 8, 2026. **Status: first accessibility repair batch, accordion, map, reflow, contact-bar contrast, motion, uniform focus, payment-dialog, validation, legacy payment-result, and title/tagline contrast and sizing followups implemented locally. Hosted Checkout is implemented locally on the hosted-stripe-checkout branch; deployment and final manual payment checks remain pending; independent retesting has not started. No assessor-confirmed closures yet.**
 
 Node 24 preparation was subsequently completed locally on December 6; see the
 [verification record](node-24-verification.md). Accessibility repair progress is
-recorded below; remaining repairs, the Checkout migration, and independent
-retesting are still pending.
+recorded below; remaining repairs, deployment, manual hosted payment checks, and
+independent retesting are still pending. Hosted Checkout implementation resumed
+on December 8 at Ryan's request; the current implementation and release checks
+are recorded in [the hosting notes](deployment.md#hosted-checkout-current-setup).
 
 December 7 testing followup: local Netlify Dev configuration, maintained mocked
 browser tests, and an opt-in Stripe test-API suite are implemented separately
@@ -110,7 +112,36 @@ independent conformance determination or complete assistive-technology coverage.
 
 ## Delivery sequence and effort
 
+December 8 title/tagline update (supersedes the December 6 deferral above):
+Ryan requested a stronger overlay, darker text, and larger mobile typography.
+The gray video overlay now has 0.75 opacity. The initial `#111` title/tagline
+was subsequently softened to the existing charcoal `#303636`, with desktop
+sizes reduced to 4em/2.5em; mobile retains 2.2em/1.5em. All these sizes qualify
+as large text. Rendered background extremes verify at least **3.47:1** contrast, exceeding the
+3:1 large-text requirement for this portion of local finding 06. Title/tagline
+wrapping, scalable line spacing, increased text spacing, 200% root text sizing,
+and contact-link keyboard operation were checked locally. Normal layouts fit at
+11 widths from 320–1920 CSS pixels. At 320px combined with 200% root text sizing,
+the title/tagline fit but unrelated page content still produces a 522px document;
+the original hero styles reproduce the same overflow. Retain this limitation for
+reflow followup. Actual browser zoom, real devices, live video, and independent
+retest remain pending. See the [verification record](accessibility-repairs-2026-12-06.md#title-and-tagline-followup).
+
 Allow approximately **6–10 working days of development and verification**, spread over two to three calendar weeks after implementation starts. This is an estimate; older function tooling, document remediation, and vendor turnaround may extend it. Start office/vendor work on day one. Track first-party completion separately from closure of all 26 issues.
+
+December 8 contact-bar refinement (supersedes the December 6 white-backing design
+for ADA-013/local 06): the bar is transparent, with `#1a1a1a` contact text and
+focus-ring color over the shared 0.75 gray video overlay. Rendered background
+extremes verify at least **4.91:1** text contrast, exceeding 4.5:1; normal layouts,
+text enlargement/spacing, and contact keyboard checks pass locally. This depends
+on retaining the shared overlay. See the [transparent-bar record](accessibility-repairs-2026-12-06.md#transparent-top-bar-followup)
+for evidence and remaining deployment/live-video/device/independent checks.
+
+December 8 video-control placement: the existing circular button is now aligned
+at the contact row's far right, with separate space for wrapping contact links.
+Responsive layouts, contact-to-button Tab order, Enter/Space operation, focus
+retention, and reduced-motion behavior pass locally. See the [placement record](accessibility-repairs-2026-12-06.md#right-aligned-video-control-followup);
+ADA-014/local 07 still require live-video/device and independent retests.
 
 | Sequence | Deliverable | Completion gate |
 | --- | --- | --- |

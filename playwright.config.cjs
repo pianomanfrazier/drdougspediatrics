@@ -2,11 +2,11 @@ const { defineConfig } = require('@playwright/test');
 const { testConfig } = require('./tests/support/test-config.cjs');
 const realStripe = process.env.RUN_STRIPE_TESTS === '1';
 
-let serverEnv = { PAYMENT_TEST_MOCKS: '1', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture', STRIPE_SECRET_KEY: 'sk_test_fixture' };
+let serverEnv = { PAYMENT_TEST_MOCKS: '1', STRIPE_SECRET_KEY: 'sk_test_fixture' };
 if (realStripe) {
   require('dotenv').config();
   testConfig(process.env);
-  serverEnv = { PAYMENT_TEST_MOCKS: '0', STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY, STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY };
+  serverEnv = { PAYMENT_TEST_MOCKS: '0', STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY };
 }
 
 module.exports = defineConfig({
@@ -15,7 +15,7 @@ module.exports = defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 30000,
+  timeout: 45000,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:8888',

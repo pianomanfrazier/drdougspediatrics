@@ -1,246 +1,255 @@
-// see https://stackoverflow.com/questions/105034/how-do-i-create-a-guid-uuid/2117523#2117523
-function uuidv4() {
-    return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
-        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
-    );
+const $modal = document.getElementById('payment-modal');
+const $form = document.getElementById('payment-form');
+const $errors = document.getElementById('payment-errors');
+const $trigger = document.getElementById('modal-button');
+const $account = document.getElementById('invoice-number');
+const $amount = document.getElementById('invoice-amount');
+const $entry = document.getElementById('payment-entry');
+const $review = document.getElementById('payment-review');
+const $confirm = document.getElementById('payment-confirm');
+const $feedback = document.getElementById('payment-feedback');
+const $status = document.getElementById('payment-status');
+const $followup = document.getElementById('payment-followup');
+const $resume = document.getElementById('payment-resume');
+const $cancel = document.getElementById('payment-cancel');
+const $recheck = document.getElementById('payment-recheck');
+const $retry = document.getElementById('payment-retry');
+const storageKey = 'drdoug.checkoutAttempt.v1';
+const legacyKey = 'drdoug.paymentAttempt.v1';
+const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const sessionPattern = /^cs_(test|live)_[a-zA-Z0-9]+$/;
+let config, attempt, creation;
+let busy = false;
+let locked = true;
+const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+function amountInCents(value) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return null;
+  const [whole, fraction = ''] = value.trim().split('.');
+  const cents = Number(whole + fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) && cents >= 50 && cents <= 99999999 ? cents : null;
 }
-
-const description = (invoiceNumber) => 'Payment for acct# ' + invoiceNumber;
-
-const $paymentFeedback = document.getElementById('payment-feedback');
-const $paymentStatus = document.getElementById('payment-status');
-const $paymentFollowup = document.getElementById('payment-followup');
-const pendingStorageKey = 'drdoug.paymentAttempt.v1';
-let paymentLocked = false;
-let paymentConfig = null;
-
-function showPaymentResult(state, message) {
-  $paymentFeedback.dataset.state = state;
-  $paymentStatus.textContent = message;
-  $paymentFollowup.hidden = !['pending', 'unknown'].includes(state);
-  $paymentFeedback.scrollIntoView({ block: 'nearest' });
+function safeCheckoutURL(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'checkout.stripe.com' && !url.username && !url.password; }
+  catch { return false; }
 }
-
-function finishPayment(state, message) {
-  try { window.sessionStorage.removeItem(pendingStorageKey); } catch { /* Stay conservative on reload if removal fails. */ }
-  paymentLocked = false;
-  $modalBtn.disabled = false;
-  showPaymentResult(state, message);
+function persist() {
+  // Only opaque identifiers and a timestamp; no account, amount, or card data.
+  window.sessionStorage.setItem(storageKey, JSON.stringify(attempt));
 }
-
-function unconfirmedPayment(state = 'unknown') {
-  showPaymentResult(state, state === 'pending'
-    ? 'Your payment is still processing. Please do not submit another payment. Contact the office to confirm the result.'
-    : 'We could not confirm whether your payment was received. Please do not submit another payment. Contact the office for assistance.');
+function controls() {
+  $trigger.disabled = !config || locked;
+  for (const button of [$confirm, $cancel, $recheck, $retry]) button.disabled = busy;
 }
-
-
-const $paymentModal = document.getElementById('payment-modal');
-const $paymentForm = document.getElementById('payment-form');
-const $paymentErrors = document.getElementById('payment-errors');
-const $modalBtn = document.getElementById('modal-button');
-const $closeBtn = document.getElementById('close-button');
-
-const $invoiceNumber = document.getElementById('invoice-number');
-const $invoiceAmount = document.getElementById('invoice-amount');
-const $environment = document.getElementById('payment-environment');
-
-$modalBtn.disabled = true;
-Promise.resolve(window.paymentConfigReady || { mode: 'disabled' }).then(config => {
-  if (!['live', 'test'].includes(config.mode)) {
-    $environment.textContent = config.message || 'Payment configuration did not load. Please refresh or contact the office.';
-    $environment.hidden = false;
-    return;
+function showResult(state, message, url) {
+  $feedback.dataset.state = state;
+  $status.textContent = message;
+  $followup.hidden = !['unknown', 'pending'].includes(state);
+  $recheck.hidden = !attempt?.sessionId || !['unknown', 'pending', 'open'].includes(state);
+  $retry.hidden = !creation || Boolean(attempt?.sessionId) || state !== 'unknown';
+  $resume.hidden = state !== 'open' || !safeCheckoutURL(url);
+  if (!$resume.hidden) $resume.href = url; else $resume.removeAttribute('href');
+  $cancel.hidden = $resume.hidden;
+  controls(); $feedback.scrollIntoView({ block: 'nearest' });
+}
+function unknown() {
+  locked = true;
+  showResult('unknown', attempt?.sessionId
+    ? 'We could not confirm your payment status. Please do not start another payment. Check the status again or contact the office.'
+    : 'Secure checkout could not be confirmed. Please try opening the same checkout again or contact the office.');
+}
+function finish(state, message) {
+  try { window.sessionStorage.removeItem(storageKey); } catch { /* Rechecking on reload remains safe. */ }
+  attempt = null; creation = null; locked = false; showResult(state, message);
+}
+async function post(data) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(config.endpoint, { method: 'POST', cache: 'no-store', redirect: 'error',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: controller.signal });
+    const result = await response.json();
+    if (result?.result_version !== 2) throw new Error('Unrecognized result');
+    return { response, result };
+  } finally { clearTimeout(timer); }
+}
+function verifiedResult(result) {
+  return result.attempt_id === attempt.id && result.session_id === attempt.sessionId && result.currency === 'usd' &&
+    Number.isSafeInteger(result.amount) && result.amount >= 50 && result.amount <= 99999999;
+}
+function displayStatus(result, cancelled = false) {
+  if (!verifiedResult(result)) { unknown(); return; }
+  switch (result.status) {
+    case 'succeeded':
+      $form.reset(); finish('succeeded', `Payment received. Your payment of ${money(result.amount)} was confirmed.`); break;
+    case 'expired':
+      finish('cancelled', cancelled ? 'Checkout cancelled. No payment was completed. You can edit your details and start again.'
+        : 'This checkout has expired without a completed payment. You can start again.');
+      if (cancelled) { $amount.value = (result.amount / 100).toFixed(2); showEntry(); $modal.showModal(); $account.focus(); }
+      break;
+    case 'failed':
+      finish('failed', 'This payment was not completed. Please check your details or contact the office before trying again.'); break;
+    case 'open':
+      if (!safeCheckoutURL(result.url)) { unknown(); break; }
+      locked = true;
+      showResult('open', 'Your payment has not been completed. Continue secure checkout, or cancel it before starting another payment.', result.url); break;
+    case 'pending':
+      locked = true;
+      showResult('pending', 'Your payment is still processing. Please do not submit another payment. Check the status again or contact the office.'); break;
+    default: unknown();
   }
-  paymentConfig = config;
-  $environment.hidden = config.mode !== 'test';
-  $modalBtn.disabled = paymentLocked;
-});
-
-const amountInCents = (amount) => {
-  if (!/^\d+\.\d{2}$/.test(amount.trim())) return null;
-  const cents = Number(amount.trim().replace('.', ''));
-  return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
-};
-const validateAmount = (amount) => amountInCents(amount) !== null;
-const validateInvoiceNumber = (number) => number && /^\d{2,5}$/.test(number.trim());
-
-function handler(invoiceNumber, invoiceAmount, attemptKey) {
-  let tokenReceived = false;
-  return StripeCheckout.configure({
-    key: paymentConfig.publishableKey,
-    image: 'https://stripe.com/img/documentation/checkout/marketplace.png',
-    locale: 'auto',
-    closed: function () {
-      if (!tokenReceived) {
-        paymentLocked = false;
-        $modalBtn.disabled = false;
-        $modalBtn.focus({ preventScroll: true });
-      }
-    },
-    token: async function(token) {
-      if (tokenReceived) return;
-      tokenReceived = true;
-      paymentLocked = true;
-      $modalBtn.disabled = true;
-      // Store only an opaque attempt ID, never account/card/token information.
-      // If storage is unavailable, do not send an unrecoverable payment request.
-      try {
-        window.sessionStorage.setItem(pendingStorageKey, JSON.stringify({ key: attemptKey, startedAt: Date.now() }));
-      } catch {
-        finishPayment('not_processed', 'Payment was not sent. Please use another browser or contact the office for assistance.');
-        return;
-      }
-      showPaymentResult('processing', 'Processing your payment. Please wait.');
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
-      try {
-        const response = await fetch(paymentConfig.endpoint, {
-          method: 'POST',
-          signal: controller.signal,
-          headers: new Headers({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ token, amount: invoiceAmount, idempotency_key: attemptKey, description: description(invoiceNumber) })
-        });
-        const data = await response.json();
-        // Old endpoints report every exception as "failed". Only the new,
-        // versioned contract can establish a safe, confirmed outcome.
-        if (data?.result_version !== 1) { unconfirmedPayment(); return; }
-        if (response.status === 200 && data.status === 'succeeded' && data.amount === invoiceAmount && data.currency === 'usd') {
-          $paymentForm.reset();
-          finishPayment('succeeded', `Payment received. Your payment of ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(invoiceAmount / 100)} was confirmed.`);
-        } else if (response.status === 402 && data.status === 'declined') {
-          finishPayment('declined', 'Your payment was declined. You can try again with a different card.');
-        } else if ([400, 405, 413, 415, 503].includes(response.status) && data.status === 'not_processed') {
-          finishPayment('not_processed', 'No payment was processed. Please check your details or contact the office for assistance.');
-        } else {
-          unconfirmedPayment(data.status === 'pending' ? 'pending' : 'unknown');
-        }
-      } catch {
-        unconfirmedPayment();
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-  });
 }
-
+async function checkStatus(cancelled = false) {
+  if (busy || !attempt?.sessionId || !config) return;
+  const focused = document.activeElement;
+  busy = true; locked = true;
+  showResult('checking', cancelled ? 'Checking and cancelling this checkout. Please wait.' : 'Checking your payment status. Please wait.');
+  try {
+    const { response, result } = await post({ action: cancelled ? 'cancel' : 'status', session_id: attempt.sessionId, attempt_id: attempt.id });
+    if (response.status !== 200) { unknown(); return; }
+    displayStatus(result, cancelled);
+  } catch { unknown(); } finally {
+    busy = false; controls();
+    if (!$modal.open && [$cancel, $recheck].includes(focused)) {
+      (focused.hidden ? $feedback : focused).focus({ preventScroll: true });
+    }
+  }
+}
+async function createCheckout() {
+  if (busy || !creation || !config) return;
+  busy = true; locked = true; showResult('processing', 'Opening secure checkout. Please wait.');
+  try {
+    const { response, result } = await post(creation);
+    if ([400, 403, 405, 415, 429, 503].includes(response.status) && result.status === 'not_processed') {
+      finish('not_processed', 'Secure checkout could not be opened. Please check your details or contact the office.'); return;
+    }
+    if (response.status !== 200 || result.attempt_id !== attempt.id || !sessionPattern.test(result.session_id || '') ||
+        !result.session_id.startsWith(config.mode === 'live' ? 'cs_live_' : 'cs_test_') ||
+        result.amount !== creation.amount || result.currency !== 'usd') { unknown(); return; }
+    attempt.sessionId = result.session_id; persist();
+    if (result.status === 'open' && safeCheckoutURL(result.url)) window.location.assign(result.url);
+    else displayStatus(result);
+  } catch { unknown(); } finally { busy = false; controls(); }
+}
 const fields = [
-  {
-    input: $invoiceNumber,
-    error: document.getElementById('invoice-number-error'),
-    validate: validateInvoiceNumber,
-    requiredMessage: 'Enter your account number.',
-    formatMessage: 'Enter 2–5 digits using numbers only, including any leading zeros.'
-  },
-  {
-    input: $invoiceAmount,
-    error: document.getElementById('invoice-amount-error'),
-    validate: validateAmount,
-    requiredMessage: 'Enter a payment amount in USD.',
-    formatMessage: value => {
-      if (!/^\d+\.\d{2}$/.test(value)) {
-        return 'Enter a positive amount with two decimal places, such as 100.00.';
-      }
-      if (Number(value) === 0) return 'Enter an amount greater than $0.00.';
+  { input: $account, error: document.getElementById('invoice-number-error'), valid: value => /^\d{2,5}$/.test(value),
+    required: 'Enter your account number.', format: 'Enter 2–5 digits using numbers only, including any leading zeros.' },
+  { input: $amount, error: document.getElementById('invoice-amount-error'), valid: value => amountInCents(value) !== null,
+    required: 'Enter a payment amount in USD.', format: value => {
+      if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return 'Enter dollars and cents, such as 100.00.';
+      if (Number(value) < 0.5) return 'Enter an amount of at least $0.50.';
       return 'Enter a smaller amount, or contact the office for assistance.';
-    }
-  }
+    } }
 ];
-
 function fieldError(field) {
   const value = field.input.value.trim();
-  if (!value) return field.requiredMessage;
-  if (field.validate(value)) return '';
-  return typeof field.formatMessage === 'function' ? field.formatMessage(value) : field.formatMessage;
+  return !value ? field.required : field.valid(value) ? '' : typeof field.format === 'function' ? field.format(value) : field.format;
 }
-
 function showFieldError(field, message) {
-  field.input.classList.toggle('error', Boolean(message));
-  field.input.setAttribute('aria-invalid', String(Boolean(message)));
-  field.error.textContent = message ? `Error: ${message}` : '';
-  field.error.hidden = !message;
+  field.input.classList.toggle('error', Boolean(message)); field.input.setAttribute('aria-invalid', String(Boolean(message)));
+  field.error.textContent = message ? `Error: ${message}` : ''; field.error.hidden = !message;
 }
-
-function updateErrorSummary() {
-  const count = fields.filter(field => field.input.getAttribute('aria-invalid') === 'true').length;
-  $paymentErrors.textContent = count ? `Please correct ${count === 1 ? 'the field' : 'the fields'} marked below.` : '';
+function summary() {
+  $errors.textContent = fields.some(field => field.input.getAttribute('aria-invalid') === 'true') ? 'Please correct the fields marked below.' : '';
 }
-
-fields.forEach(field => {
-  field.input.addEventListener('input', () => {
-    // Validate during correction only after this field has failed submission.
-    if (field.input.getAttribute('aria-invalid') !== 'true') return;
-    showFieldError(field, fieldError(field));
-    updateErrorSummary();
-  });
-});
-
-$modalBtn.addEventListener('click', () => {
-  if (paymentLocked || !paymentConfig) return;
-  fields.forEach(field => showFieldError(field, ''));
-  updateErrorSummary();
-  $paymentModal.showModal();
-});
-
-$paymentModal.addEventListener('keydown', (event) => {
+function showEntry() {
+  $entry.hidden = false; $review.hidden = true; fields.forEach(field => showFieldError(field, '')); summary();
+}
+fields.forEach(field => field.input.addEventListener('input', () => {
+  if (field.input.getAttribute('aria-invalid') === 'true') { showFieldError(field, fieldError(field)); summary(); }
+}));
+$trigger.addEventListener('click', () => { if (!locked && config) { showEntry(); $modal.showModal(); } });
+document.getElementById('close-button').addEventListener('click', () => $modal.close());
+$modal.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
-  const controls = [...$paymentModal.querySelectorAll('button, input, a[href], [tabindex]')]
-    .filter(control => control.tabIndex >= 0 && !control.disabled && control.getClientRects().length);
-  const first = controls[0];
-  const last = controls[controls.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
+  const items = [...$modal.querySelectorAll('button, input, a[href], [tabindex]')]
+    .filter(item => item.tabIndex >= 0 && !item.disabled && item.getClientRects().length);
+  const first = items[0], last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 });
-
-$closeBtn.addEventListener('click', () => {
-  $paymentModal.close();
+$form.addEventListener('submit', event => {
+  event.preventDefault(); if (locked || !config || !$review.hidden) return;
+  fields.forEach(field => showFieldError(field, fieldError(field))); summary();
+  const invalid = fields.find(field => field.input.getAttribute('aria-invalid') === 'true');
+  if (invalid) { invalid.input.focus(); return; }
+  document.getElementById('payment-review-details').textContent = `Account ${$account.value.trim()} — ${money(amountInCents($amount.value))}`;
+  $entry.hidden = true; $review.hidden = false; $confirm.focus();
 });
-
-$paymentForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (paymentLocked || !paymentConfig) return;
-  fields.forEach(field => showFieldError(field, fieldError(field)));
-  updateErrorSummary();
-  const firstInvalid = fields.find(field => field.input.getAttribute('aria-invalid') === 'true');
-  if (firstInvalid) {
-    firstInvalid.input.focus();
-    return;
+document.getElementById('payment-edit').addEventListener('click', () => { showEntry(); $account.focus(); });
+$confirm.addEventListener('click', () => {
+  if (locked || busy || !config) return;
+  const amount = amountInCents($amount.value);
+  if (!/^\d{2,5}$/.test($account.value.trim()) || amount === null) { showEntry(); return; }
+  attempt = { id: crypto.randomUUID(), startedAt: Math.floor(Date.now() / 1000) };
+  creation = { action: 'create', attempt_id: attempt.id, started_at: attempt.startedAt, account_number: $account.value.trim(), amount };
+  try { persist(); } catch {
+    finish('not_processed', 'Checkout was not opened. Please use another browser or contact the office for assistance.'); $modal.close(); return;
   }
-
-  const invoiceNumber = $invoiceNumber.value.trim();
-  const fmtAmount = amountInCents($invoiceAmount.value);
-  if (fmtAmount < 50 || fmtAmount > 99999999) {
-    showFieldError(fields[1], 'Enter an amount from $0.50 to $999,999.99.');
-    updateErrorSummary();
-    $invoiceAmount.focus();
-    return;
-  }
-  let checkout;
-  try { checkout = handler(invoiceNumber, fmtAmount, uuidv4()); }
-  catch {
-    $paymentErrors.textContent = 'The secure payment form could not load. Please refresh or contact the office.';
-    return;
-  }
-  paymentLocked = true;
-  $modalBtn.disabled = true;
-  $paymentModal.close();
-  checkout.open({
-    amount: fmtAmount,
-    name: "Dr. Doug's Pediatric Dentistry",
-    description: description(invoiceNumber)
-  });
+  locked = true; $modal.close(); createCheckout();
 });
-
-// A reload must not silently make an interrupted attempt look safe to repeat.
-try {
-  if (window.sessionStorage.getItem(pendingStorageKey)) {
-    paymentLocked = true;
-    $modalBtn.disabled = true;
-    unconfirmedPayment();
+$cancel.addEventListener('click', () => checkStatus(true));
+$recheck.addEventListener('click', () => checkStatus());
+$retry.addEventListener('click', createCheckout);
+function readAttempt() {
+  const stored = JSON.parse(window.sessionStorage.getItem(storageKey) || 'null');
+  if (stored && (!uuidPattern.test(stored.id || '') || !Number.isSafeInteger(stored.startedAt) ||
+      (stored.sessionId && !sessionPattern.test(stored.sessionId)))) throw new Error('Invalid saved attempt');
+  return stored;
+}
+async function start() {
+  controls(); config = await window.paymentConfigReady;
+  const environment = document.getElementById('payment-environment');
+  if (!config || !['live', 'test'].includes(config.mode)) {
+    config = null; environment.hidden = false; environment.textContent = 'Payments are unavailable at this website address. Please contact the office.'; return;
   }
-} catch { /* Storage availability is checked again before any request is sent. */ }
+  environment.hidden = config.mode !== 'test';
+  const url = new URL(window.location.href);
+  const returning = url.searchParams.get('checkout_return');
+  const returnedId = url.searchParams.get('checkout_session');
+  const returnedAttempt = url.searchParams.get('checkout_attempt');
+  if (returning) {
+    for (const name of ['checkout_return', 'checkout_session', 'checkout_attempt']) url.searchParams.delete(name);
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+  try {
+    if (window.sessionStorage.getItem(legacyKey)) {
+      attempt = null; creation = null; locked = true;
+      showResult('unknown', 'An earlier payment could not be confirmed. Please contact the office before starting another payment.'); return;
+    }
+    attempt = readAttempt();
+    if (attempt && returning && returnedAttempt !== attempt.id) {
+      if (attempt.sessionId) await checkStatus(); else unknown(); return;
+    }
+    if (!attempt && returning && uuidPattern.test(returnedAttempt || '') && sessionPattern.test(returnedId || '')) {
+      attempt = { id: returnedAttempt, sessionId: returnedId, startedAt: Math.floor(Date.now() / 1000) }; persist();
+    }
+    if (attempt?.sessionId) { await checkStatus(returning === 'cancel'); return; }
+    if (returning) { unknown(); return; }
+    if (attempt) {
+      // Navigation requires saving a Session ID first. Without one, this page
+      // never delivered a Checkout URL or collected any card details.
+      finish('not_processed', 'Checkout was not opened. Please enter your details to start again.');
+    } else { locked = false; controls(); }
+  } catch { unknown(); }
+}
+window.addEventListener('pageshow', event => {
+  if (!event.persisted || !config) return;
+  try {
+    if (window.sessionStorage.getItem(legacyKey)) {
+      attempt = null; creation = null; locked = true;
+      if ($modal.open) $modal.close();
+      showResult('unknown', 'An earlier payment could not be confirmed. Please contact the office before starting another payment.');
+      return;
+    }
+    // A cached page may remember an older payment while a newer one is saved.
+    // Always prefer current tab storage before checking or clearing any attempt.
+    const saved = readAttempt();
+    if (saved) {
+      if (saved.id !== attempt?.id) creation = null;
+      attempt = saved;
+    }
+    if (attempt?.sessionId) checkStatus();
+    else if (attempt) unknown();
+  } catch { unknown(); }
+});
+start();

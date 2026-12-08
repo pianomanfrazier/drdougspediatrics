@@ -17,18 +17,20 @@ npm run lambda-build
 
 Serve the static pages with `python3 -m http.server 8000` or a similar local
 server. `npm run lambda-serve` builds, watches, and serves functions on port 9000.
-Local payment testing uses `npm run dev:payments` and matching test keys in your
-ignored `.env`. Known production hosts keep the existing live payment endpoint;
-other hosts have payments disabled. See the [local payment test setup](docs/deployment.md#local-automated-payment-tests).
+Local payment testing uses `npm run dev:payments` and a Stripe test secret key in
+your ignored `.env`. Hosted Checkout collects card details on Stripe's page;
+the browser no longer needs a publishable key. Unknown hosts have payments
+disabled. See the [current Checkout setup](docs/deployment.md#hosted-checkout-current-setup).
 
 Install the test browser once with `npx playwright install chromium`, then run
 `npm test`. This runs the payment/configuration unit tests and mocked Chromium
 tests through Netlify Dev. It does not load `.env` or contact Stripe. Individual
 commands are `npm run test:payments` and `npm run test:browser`.
 
-`npm run test:stripe` is a separate, explicit integration test that **does** read
-test credentials and create Stripe test-mode payment records. It is excluded
-from `npm test`; see the setup and remaining manual checks in the hosting notes.
+`npm run test:stripe` explicitly reads test credentials, creates/expires test
+Checkout Sessions, and creates a $1 test charge to check legacy compatibility.
+It is excluded from `npm test`; see the setup and manual release checks in the
+hosting notes. The new hosted flow still needs a manual completed test payment.
 See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
 remaining dependency advisories, and Netlify runtime limitations.
@@ -91,8 +93,10 @@ document/vendor work, and release checks. Node 24 preparation is complete, and t
 [contrast followup](docs/accessibility-repairs-2026-12-06.md#contrast-followup),
 [background-video followup](docs/accessibility-repairs-2026-12-06.md#background-video-followup), and
 [payment-dialog followup](docs/accessibility-repairs-2026-12-06.md#payment-dialog-followup) are
-implemented locally. Title/tagline contrast work is deferred. Checkout migration
-has not started.
+implemented locally. [Title/tagline contrast and sizing](docs/accessibility-repairs-2026-12-06.md#title-and-tagline-followup)
+are also repaired locally as of December 8. Hosted Checkout migration is
+implemented on the `hosted-stripe-checkout` branch, awaiting manual verification
+and deployment.
 
 [Payment validation followup](docs/accessibility-repairs-2026-12-06.md#payment-validation-followup)
 is implemented locally with the existing 2–5 digit account rule retained; independent retesting remains pending.

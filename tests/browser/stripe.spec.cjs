@@ -1,42 +1,58 @@
 const { test, expect } = require('@playwright/test');
 const { randomUUID } = require('node:crypto');
 const { testConfig } = require('../support/test-config.cjs');
+const headers = { Origin: 'http://localhost:8888' };
+const payload = () => ({ action: 'create', account_number: '00123', amount: 100,
+  attempt_id: randomUUID(), started_at: Math.floor(Date.now() / 1000) });
+const endpoint = '/.netlify/functions/checkout';
 
-// This file is selected only by npm run test:stripe, never npm test.
 test.beforeAll(() => {
   if (process.env.RUN_STRIPE_TESTS !== '1') throw new Error('Explicit Stripe test opt-in required');
   testConfig(process.env);
 });
 
-const payload = token => ({ token: { id: token }, amount: 100,
-  description: 'Payment for acct# 00123', idempotency_key: randomUUID() });
-const endpoint = '/.netlify/functions/payment';
-
-test('actual test charge preserves reference/cents and repeated submissions are idempotent', async ({ request }) => {
-  test.setTimeout(60000);
-  const body = payload('tok_visa');
-  for (let i = 0; i < 2; i++) {
-    const response = await request.post(endpoint, { data: body });
-    expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual({ result_version: 1, status: 'succeeded', amount: 100, currency: 'usd' });
+test('real test Sessions preserve USD/reference, reuse the same key, and expire safely', async ({ request }) => {
+  test.setTimeout(90000);
+  const body = payload();
+  const response = await request.post(endpoint, { headers, data: body });
+  expect(response.status()).toBe(200);
+  const result = await response.json();
+  expect(result).toMatchObject({ result_version: 2, status: 'open', amount: 100, currency: 'usd', attempt_id: body.attempt_id });
+  expect(result.url).toMatch(/^https:\/\/checkout\.stripe\.com\//);
+  try {
+    const again = await request.post(endpoint, { headers, data: body });
+    expect((await again.json()).session_id).toBe(result.session_id);
+    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-11-18.endive', timeout: 20000 });
+    const session = await stripe.checkout.sessions.retrieve(result.session_id);
+    expect(session).toMatchObject({ livemode: false, client_reference_id: '00123', amount_total: 100, currency: 'usd',
+      metadata: { purpose: 'drdoug-checkout-v1', attempt_id: body.attempt_id, account_number: '00123' } });
+    expect(session.payment_method_types).toEqual(['card']);
+    const wrongAttempt = await request.post(endpoint, { headers, data: { action: 'status', attempt_id: randomUUID(), session_id: result.session_id } });
+    expect(wrongAttempt.status()).toBe(404);
+    const conflict = await request.post(endpoint, { headers, data: { ...body, amount: 101 } });
+    expect(conflict.status()).toBe(502);
+  } finally {
+    const cancel = await request.post(endpoint, { headers, data: { action: 'cancel', attempt_id: body.attempt_id, session_id: result.session_id } });
+    expect((await cancel.json()).status).toBe('expired');
   }
-  const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { maxNetworkRetries: 0, timeout: 15000 });
-  // Replay the same Stripe operation/key to inspect the existing charge rather
-  // than querying unrelated account records or creating a separate payment.
-  const charge = await stripe.charges.create({
-    amount: 100, currency: 'usd', source: body.token.id,
-    description: body.description, metadata: { account_number: '00123' }
-  }, { idempotencyKey: body.idempotency_key });
-  expect(charge).toMatchObject({ livemode: false, amount: 100, currency: 'usd',
-    paid: true, captured: true, metadata: { account_number: '00123' }, description: body.description });
-  // A changed amount under that same key must not produce a new charge.
-  const conflict = await request.post(endpoint, { data: { ...body, amount: 101 } });
-  expect(conflict.status()).toBe(502);
-  expect(await conflict.json()).toMatchObject({ status: 'unknown' });
+  // Stripe's cached create response was originally open; our endpoint re-reads
+  // the current Session and must never deliver that expired URL again.
+  const old = await request.post(endpoint, { headers, data: body });
+  const expired = await old.json(); expect(expired.status).toBe('expired'); expect(expired.url).toBeUndefined();
 });
 
-test('actual test decline is reported distinctly', async ({ request }) => {
-  const response = await request.post(endpoint, { data: payload('tok_visa_chargeDeclined') });
-  expect(response.status()).toBe(402);
-  expect(await response.json()).toEqual({ result_version: 1, status: 'declined' });
+test('real status endpoint rejects invalid inputs and untrusted return origins', async ({ request }) => {
+  expect((await request.post(endpoint, { headers, data: { ...payload(), account_number: 'invalid' } })).status()).toBe(400);
+  expect((await request.post(endpoint, { headers: { Origin: 'https://evil.invalid' }, data: payload() })).status()).toBe(403);
+});
+
+test('cached legacy pages still work with the new SDK and pinned legacy API', async ({ request }) => {
+  test.setTimeout(60000);
+  const body = { token: { id: 'tok_visa' }, amount: 100, description: 'Payment for acct# 00123', idempotency_key: randomUUID() };
+  for (let i = 0; i < 2; i++) {
+    const response = await request.post('/.netlify/functions/payment', { data: body });
+    expect(response.status()).toBe(200); expect((await response.json()).status).toBe('succeeded');
+  }
+  const response = await request.post('/.netlify/functions/payment', { data: { ...body, token: { id: 'tok_visa_chargeDeclined' }, idempotency_key: randomUUID() } });
+  expect(response.status()).toBe(402); expect((await response.json()).status).toBe('declined');
 });

@@ -8,15 +8,14 @@ window.paymentConfigReady = (async () => {
   if (liveOrigins.has(window.location.origin)) {
     return {
       mode: 'live',
-      publishableKey: "pk_live_51M0B4tE9w1qc3jb7BNiVdC5OIBsJpB7cQfQZjPUP8xsRrjwTU7UD8pGncXj6GxUCan38t3FvbND43dYorc5QthfK00UgXBElgR",
-      endpoint: 'https://drdoug.netlify.app/.netlify/functions/payment'
+      endpoint: 'https://drdoug.netlify.app/.netlify/functions/checkout'
     };
   }
   if (window.location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(window.location.hostname)) {
     const response = await fetch('/.netlify/functions/payment-config', { cache: 'no-store', redirect: 'error' });
     if (!response.ok) throw new Error('Local test configuration unavailable.');
     const config = await response.json();
-    if (config.mode !== 'test' || !/^pk_test_\S+$/.test(config.publishableKey || '') || config.endpoint !== '/.netlify/functions/payment') {
+    if (config.mode !== 'test' || config.endpoint !== '/.netlify/functions/checkout') {
       throw new Error('Invalid local test configuration.');
     }
     return config;
