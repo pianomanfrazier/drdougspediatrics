@@ -1,3 +1,4 @@
+/* exported toggleAccordion -- called by the accordion buttons in index.html */
 function toggleAccordion(button) {
     const shouldOpen = button.getAttribute("aria-expanded") !== "true";
 

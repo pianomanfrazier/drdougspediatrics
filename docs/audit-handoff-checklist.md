@@ -181,6 +181,15 @@ Appointments) share the pale header background, divider, and heading padding.
 This is a visual consistency change; it does not close an additional report
 finding. Pricing and office hours are unchanged.
 
+December 7 linting followup: pricing tables now have explicit header rows and
+column scopes, and stray closing tags are removed. Decorative gallery photos
+retain empty alternatives with their conflicting title tooltips removed. These
+support WCAG 1.3.1 and 1.1.1 alongside the earlier repairs; they do not add report
+IDs. The map uses a native named section, deprecated iframe attributes are
+replaced with equivalent CSS, and markup quoting/character references are
+normalized. JavaScript and HTML lint checks are now available with
+`npm run lint`. They supplement browser and assistive-technology verification.
+
 Map attribution links are now underlined so their purpose does not depend on color
 alone. This addresses a supplemental local scan observation under WCAG 1.4.1 Use
 of Color (A), rather than an additional numbered report finding.

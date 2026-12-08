@@ -1,0 +1,4 @@
+{
+  "eslint.validate": ["javascript", "html"],
+  "stylelint.validate": ["css", "html"]
+}

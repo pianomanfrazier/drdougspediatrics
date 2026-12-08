@@ -26,6 +26,39 @@ remains an intentionally failing placeholder. See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
 remaining dependency advisories, and Netlify runtime limitations.
 
+## Linting
+
+Run `npm run lint` before committing. It runs all three checks:
+
+- `npm run lint:js`: ESLint recommended rules for browser scripts, function
+  source, tests, configuration, and inline HTML script blocks. Generated
+  `lambda/` bundles and installed dependencies are excluded.
+- `npm run lint:html`: HTML-Validate recommended rules for the site pages,
+  including document structure, attributes, and static accessibility checks.
+- `npm run lint:css`: Stylelint recommended error checks for stylesheets and
+  CSS embedded in HTML, using `postcss-html`. Existing naming and formatting
+  conventions are retained. `no-descending-specificity` is disabled because the
+  stylesheet groups independent components, such as the contact bar and footer;
+  that rule compares their selectors without considering which elements match.
+
+Configuration lives in `eslint.config.cjs`, `.htmlvalidate.json`, and
+`.htmlvalidateignore`, and `.stylelintrc.json`. Library globals are declared only where used. These are
+development tools and do not change the static-site build or add browser code.
+For optional JavaScript autofixes, use `npm run lint:js -- --fix` and review the
+diff. Linting supplements the payment tests and manual browser/accessibility
+checks; it cannot establish WCAG conformance.
+
+VS Code users can install the recommended ESLint, HTML-Validate, and Stylelint extensions
+from `.vscode/extensions.json` for the same rules while editing. The ESLint
+workspace settings include HTML so embedded scripts and CSS are checked too.
+
+Other repository file types have no dedicated lint command: JSON and TOML
+configuration are parsed by their consuming tools, Markdown documentation and
+standalone SVG assets receive review, and images/PDFs require visual and
+accessibility checks. Inline SVG is part of the HTML input rather than a
+separate SVG validation pass. Generated
+function bundles are checked through the function build rather than linted.
+
 ## Netlify Lambda
 
 There are a couple of small lambda functions to process stripe online payments.

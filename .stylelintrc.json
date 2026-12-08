@@ -1,0 +1,13 @@
+{
+  "extends": ["stylelint-config-recommended"],
+  "ignoreFiles": ["node_modules/**", "lambda/**"],
+  "rules": {
+    "no-descending-specificity": null
+  },
+  "overrides": [
+    {
+      "files": ["**/*.html"],
+      "customSyntax": "postcss-html"
+    }
+  ]
+}
