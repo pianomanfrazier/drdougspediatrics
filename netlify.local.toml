@@ -1,0 +1,14 @@
+# Local tooling only. The production netlify.toml is unchanged.
+[build]
+    publish = ".netlify/payment-public"
+
+[functions]
+    directory = "tests/local-functions"
+
+[dev]
+    framework = "#static"
+    publish = ".netlify/payment-public"
+    port = 8888
+    autoLaunch = false
+    # The launcher supplies validated test keys; routine tests never load .env.
+    envFiles = []

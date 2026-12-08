@@ -21,13 +21,113 @@ The main website is manually uploaded to HostGator, where the office also keeps 
 
 ## The Netlify payment endpoint is a production dependency
 
-The repository's `assets/payment.js` uses a live Stripe publishable key and posts charges to `https://drdoug.netlify.app/.netlify/functions/payment`. The function reads `STRIPE_SECRET_KEY` from its environment. Consequently, a HostGator page using this script also depends on the Netlify backend for real payments.
+The repository's `assets/payment-config.js` selects the existing live Stripe
+publishable key and `https://drdoug.netlify.app/.netlify/functions/payment` for
+the two production domain variants and `drdoug.netlify.app`. Localhost requires
+local test configuration; unknown origins have payments disabled. The production
+function reads `STRIPE_SECRET_KEY` from its environment. Consequently, a HostGator
+page using this script still depends on the Netlify backend for real payments.
 
 **Do not replace the existing `STRIPE_SECRET_KEY` with a test key merely because the Netlify frontend is called staging.** That would also affect the production payment endpoint. Netlify's production deploy context refers to the site's primary deployment, not to whether this project informally calls that frontend staging.
 
 Recheck the deployed HostGator script before changing this topology. No account environment values were inspected as part of this documentation work.
 
 ## Proposed isolated Stripe tests
+
+The hosted staging proposal below remains unimplemented. Local testing is now
+available independently, as described next.
+
+## Local automated payment tests
+
+December 7, 2026: selected host-configuration and isolation ideas were adapted
+from the saved `upgrade-stripe-checkout` branch. Its custom payment server and
+older result handling were not restored. The SDK/API and production Netlify
+configuration remain unchanged.
+
+Use Node 24 from `.nvmrc`, then:
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm test` runs the maintained unit/configuration tests followed by Playwright
+Chromium tests. `npm run test:payments` and `npm run test:browser` run those layers
+separately. Browser tests launch Netlify Dev automatically on localhost port 8888;
+stop any existing server on that port first. They use synthetic public settings,
+stub Stripe Checkout, intercept payment POSTs, and block external browser
+requests. They cover validation, dialog focus/containment/cancellation, success,
+decline/retry, stable request data, duplicate callbacks, unconfirmed/pending
+results, malformed/old replies, reload locks, and narrow feedback layout. A
+direct, unintercepted HTTP check proves the mock-mode function refuses charges.
+
+`netlify.local.toml` explicitly disables automatic dotenv-file loading. Routine
+tests never read `.env` or use real keys. A small launcher copies public site
+files to ignored `.netlify/payment-public` and starts the installed Netlify CLI
+in offline mode; it does not implement a payment/HTTP server. That snapshot
+contains neither secrets nor repository/tooling files. Restart local development
+after editing source files to refresh it. The local-only functions delegate to
+the actual `lambda-src/payment.js` after requiring local development and test
+credentials. Mock mode refuses all Stripe execution before loading that handler.
+Production still builds only `lambda-src/` into `lambda/`.
+
+The production token-name check now also accepts underscores used by Stripe's
+documented reusable test tokens; Stripe still validates the token itself. The
+SDK, API version, account rule, and production endpoint are unchanged.
+
+The pinned Netlify CLI's local launcher disables its unused Edge Functions
+runtime with `--internal-disable-edge-functions`, avoiding a Deno download for
+this Node-functions-only project. That switch is internal to the pinned CLI;
+verify it when updating the CLI. It does not affect production configuration.
+
+Local verification: 21 unit/configuration tests and 8 mocked Chromium browser
+tests passed under Node 24.18.1 (system Chromium 157 via the optional executable
+setting), together with lint and the production function build. The real Stripe
+API suite was implemented but not executed; no actual Stripe requests, payments,
+deployments, credential changes, or HostGator uploads were performed.
+
+For manual Stripe test-mode browser checks, keep matching keys in ignored `.env`:
+
+```dotenv
+STRIPE_PUBLISHABLE_KEY=pk_test_your_key
+STRIPE_SECRET_KEY=sk_test_your_key
+```
+
+Then run `npm run dev:payments` and open `http://localhost:8888`. It shows a
+visible test-mode notice. Live/missing keys cause the launcher or local functions
+to refuse payment testing. Prefix checks cannot prove that two test keys belong
+to the same Stripe account/environment; obtain a matching pair. Only the test
+publishable key is returned to the browser. No deployed environment variables
+are changed. Do not use `netlify.local.toml` to deploy.
+
+For an explicit real-API check:
+
+```sh
+npm run test:stripe
+```
+
+This opt-in Playwright API suite starts its own Netlify Dev instance, calls the
+current payment function with Stripe's documented test tokens, verifies a $1
+test charge and the synthetic `00123` reference, repeats the request/key, checks
+conflicting idempotency parameters, and checks a decline. It uses the SDK to
+inspect the existing charge via an identical idempotent replay; it does not list
+unrelated account records. It creates test-mode records and requires valid test
+keys. It never runs as part of `npm test`, has no automatic retries, and refuses
+live keys before starting the server. A restricted key needs the relevant token/
+charge permissions. Do not paste keys or charge records into the public repo.
+
+Keep manual checks for the real Stripe popup, successful card tokenization,
+cancellation, screen-reader announcements, and office reconciliation. Mocked
+tests do not establish Stripe UI accessibility, real payment processing, or
+deployed behavior. See [Stripe automated testing](https://docs.stripe.com/automated-testing)
+and [test tokens/cards](https://docs.stripe.com/testing).
+
+Optional: set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium
+binary. Otherwise Playwright uses its installed Chromium. Reports, traces, and
+the public snapshot are ignored by Git and excluded from linting.
+
+## Hosted staging proposal
 
 Keep the existing live payment function and its credentials intact. A small separate test function on the same Netlify site can support staging without a framework or a full Checkout migration. A separate Netlify project with only test credentials is another option if stronger deployment isolation becomes useful.
 
@@ -66,7 +166,7 @@ in-memory Stripe/browser mocks without loading `.env` or making network requests
 1. Deploy the updated Netlify payment function **before** uploading the frontend
    to HostGator. It retains the legacy request format and adds a versioned result
    contract. The Netlify endpoint remains a live production dependency.
-2. Upload the updated `index.html`, `assets/payment.js`, and `assets/style.css`,
+2. Upload the updated `index.html`, `assets/payment-config.js`, `assets/payment.js`, and `assets/style.css`,
    preserving the PDF exclusions below. The HTML uses a versioned payment-script
    URL to avoid reusing the old result handler from browser cache.
 3. Verify the deployed version and isolated test-mode success/decline/cancel and

@@ -3,7 +3,7 @@ const globals = require('globals');
 const html = require('eslint-plugin-html');
 
 module.exports = [
-  { ignores: ['lambda/**', 'node_modules/**'] },
+  { ignores: ['lambda/**', 'node_modules/**', '.netlify/**', 'test-results/**', 'playwright-report/**'] },
   {
     files: ['**/*.{js,cjs}', '**/*.html'],
     rules: js.configs.recommended.rules
@@ -32,7 +32,11 @@ module.exports = [
     languageOptions: { globals: { _hw: 'readonly' } }
   },
   {
-    files: ['lambda-src/**/*.js', '**/*.cjs'],
+    files: ['lambda-src/**/*.js', 'tests/local-functions/**/*.js', '**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node }
+  },
+  {
+    files: ['tests/browser/**/*.cjs'],
+    languageOptions: { globals: globals.browser }
   }
 ];

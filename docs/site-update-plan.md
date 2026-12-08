@@ -7,6 +7,11 @@ Node 24 preparation was subsequently completed locally on December 6; see the
 recorded below; remaining repairs, the Checkout migration, and independent
 retesting are still pending.
 
+December 7 testing followup: local Netlify Dev configuration, maintained mocked
+browser tests, and an opt-in Stripe test-API suite are implemented separately
+from the Checkout upgrade. See [local test instructions](deployment.md#local-automated-payment-tests).
+Mocked coverage does not replace real Stripe popup or assistive-technology checks.
+
 Address the external WCAG 2.1 AA assessment and the [November 20 local audit](accessibility-audit-2026-11-20.md) together. Replace legacy Stripe Checkout while repairing payment entry, validation, and feedback. Preserve the static single-page main site, Payment Plans page, plain HTML/CSS/JavaScript, and small Netlify functions. No frontend framework, customer portal, billing integration, or database is needed for the proposed manual reconciliation workflow.
 
 ## Assessment scope and evidence
@@ -202,7 +207,11 @@ Record residual barriers explicitly. Do not claim entire pages conform by simply
 
 ## Verification and closure
 
-`npm test` is an intentionally failing placeholder, not a release check. Add focused meaningful backend/payment tests, run the function build under the selected runtime, and verify interactions in browsers.
+`npm test` runs the maintained mocked payment unit/configuration and Chromium
+checks through Netlify Dev. `npm run test:stripe` separately exercises the real
+Stripe test API with test credentials; it is excluded from routine runs. Run
+`npm run lint` and the function build under the selected runtime, and retain
+manual browser/assistive-technology checks. See the [local test setup](deployment.md#local-automated-payment-tests).
 
 | Area | Required checks |
 | --- | --- |

@@ -29,7 +29,7 @@ exports.handler = async function(event) {
   const reference = typeof data?.description === 'string'
     ? /^Payment for acct#\s+(\d{2,5})\s*$/.exec(data.description)?.[1] : null;
   if (!reference || !Number.isSafeInteger(data.amount) || data.amount < 50 || data.amount > 99999999 ||
-      typeof data.token?.id !== 'string' || !/^tok_[a-zA-Z0-9]+$/.test(data.token.id) ||
+      typeof data.token?.id !== 'string' || !/^tok_[a-zA-Z0-9_]+$/.test(data.token.id) ||
       typeof data.idempotency_key !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.idempotency_key)) {
     return result(400, 'not_processed');
   }

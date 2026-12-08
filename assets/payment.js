@@ -5,14 +5,6 @@ function uuidv4() {
     );
 }
 
-// DEV API URL
-// const LAMBDA_ENDPOINT = 'http://localhost:9000/payment';
-// PRODUCTION API URL
-const LAMBDA_ENDPOINT = 'https://drdoug.netlify.app/.netlify/functions/payment';
-// DEV STRIPE KEY
-// const STRIPE_PUBLISHABLE_KEY = 'pk_test_51MAx11Ec8kJgDWMnTVQ98MVsQBzf37f7bL0PnoW4APs6y9LMUhg8sfFyYjoVIQit5xhK7ylUoEoyozzzddzAJksj00asdMnQKa'
-const STRIPE_PUBLISHABLE_KEY = 'pk_live_51M0B4tE9w1qc3jb7BNiVdC5OIBsJpB7cQfQZjPUP8xsRrjwTU7UD8pGncXj6GxUCan38t3FvbND43dYorc5QthfK00UgXBElgR'
-
 const description = (invoiceNumber) => 'Payment for acct# ' + invoiceNumber;
 
 const $paymentFeedback = document.getElementById('payment-feedback');
@@ -20,6 +12,7 @@ const $paymentStatus = document.getElementById('payment-status');
 const $paymentFollowup = document.getElementById('payment-followup');
 const pendingStorageKey = 'drdoug.paymentAttempt.v1';
 let paymentLocked = false;
+let paymentConfig = null;
 
 function showPaymentResult(state, message) {
   $paymentFeedback.dataset.state = state;
@@ -50,6 +43,19 @@ const $closeBtn = document.getElementById('close-button');
 
 const $invoiceNumber = document.getElementById('invoice-number');
 const $invoiceAmount = document.getElementById('invoice-amount');
+const $environment = document.getElementById('payment-environment');
+
+$modalBtn.disabled = true;
+Promise.resolve(window.paymentConfigReady || { mode: 'disabled' }).then(config => {
+  if (!['live', 'test'].includes(config.mode)) {
+    $environment.textContent = config.message || 'Payment configuration did not load. Please refresh or contact the office.';
+    $environment.hidden = false;
+    return;
+  }
+  paymentConfig = config;
+  $environment.hidden = config.mode !== 'test';
+  $modalBtn.disabled = paymentLocked;
+});
 
 const amountInCents = (amount) => {
   if (!/^\d+\.\d{2}$/.test(amount.trim())) return null;
@@ -62,7 +68,7 @@ const validateInvoiceNumber = (number) => number && /^\d{2,5}$/.test(number.trim
 function handler(invoiceNumber, invoiceAmount, attemptKey) {
   let tokenReceived = false;
   return StripeCheckout.configure({
-    key: STRIPE_PUBLISHABLE_KEY,
+    key: paymentConfig.publishableKey,
     image: 'https://stripe.com/img/documentation/checkout/marketplace.png',
     locale: 'auto',
     closed: function () {
@@ -89,7 +95,7 @@ function handler(invoiceNumber, invoiceAmount, attemptKey) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
       try {
-        const response = await fetch(LAMBDA_ENDPOINT, {
+        const response = await fetch(paymentConfig.endpoint, {
           method: 'POST',
           signal: controller.signal,
           headers: new Headers({ 'Content-Type': 'application/json' }),
@@ -170,7 +176,7 @@ fields.forEach(field => {
 });
 
 $modalBtn.addEventListener('click', () => {
-  if (paymentLocked) return;
+  if (paymentLocked || !paymentConfig) return;
   fields.forEach(field => showFieldError(field, ''));
   updateErrorSummary();
   $paymentModal.showModal();
@@ -197,7 +203,7 @@ $closeBtn.addEventListener('click', () => {
 
 $paymentForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (paymentLocked) return;
+  if (paymentLocked || !paymentConfig) return;
   fields.forEach(field => showFieldError(field, fieldError(field)));
   updateErrorSummary();
   const firstInvalid = fields.find(field => field.input.getAttribute('aria-invalid') === 'true');

@@ -1,2 +1,5 @@
 node_modules/
 lambda/
+.netlify/
+test-results/
+playwright-report/

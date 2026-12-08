@@ -35,7 +35,7 @@
 
 - Preserve keyboard operation, visible focus, accessible names, form labels and errors, zoom, reflow, contrast, and status announcements in relevant changes.
 - For dialogs, test initial focus, containment, closing, restoration, and removal of hidden controls from navigation.
-- Run checks appropriate to the change. `npm test` is currently an intentionally failing placeholder, not a working test suite.
+- Run checks appropriate to the change. `npm test` runs mocked payment unit/configuration and Chromium tests through Netlify Dev; install its browser with `npx playwright install chromium`. `npm run test:stripe` is a separate opt-in real Stripe test-API suite requiring test keys. Run `npm run lint` for JavaScript, HTML, and CSS.
 - For interaction changes, perform focused browser and keyboard checks. Automated accessibility scans supplement manual checks; report any unverified behavior accurately.
 - Mark audit findings resolved only after verifying the repair, and record material remaining limitations.
 

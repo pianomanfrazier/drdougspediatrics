@@ -17,12 +17,19 @@ npm run lambda-build
 
 Serve the static pages with `python3 -m http.server 8000` or a similar local
 server. `npm run lambda-serve` builds, watches, and serves functions on port 9000.
-The current frontend points to the live payment endpoint; use the
-[isolated payment test setup](docs/deployment.md) before exercising checkout.
+Local payment testing uses `npm run dev:payments` and matching test keys in your
+ignored `.env`. Known production hosts keep the existing live payment endpoint;
+other hosts have payments disabled. See the [local payment test setup](docs/deployment.md#local-automated-payment-tests).
 
-`npm run test:payments` runs focused frontend and function tests with mocked
-Stripe responses; it never reads real credentials or sends payments. `npm test`
-remains an intentionally failing placeholder. See the
+Install the test browser once with `npx playwright install chromium`, then run
+`npm test`. This runs the payment/configuration unit tests and mocked Chromium
+tests through Netlify Dev. It does not load `.env` or contact Stripe. Individual
+commands are `npm run test:payments` and `npm run test:browser`.
+
+`npm run test:stripe` is a separate, explicit integration test that **does** read
+test credentials and create Stripe test-mode payment records. It is excluded
+from `npm test`; see the setup and remaining manual checks in the hosting notes.
+See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
 remaining dependency advisories, and Netlify runtime limitations.
 
@@ -41,7 +48,7 @@ Run `npm run lint` before committing. It runs all three checks:
   stylesheet groups independent components, such as the contact bar and footer;
   that rule compares their selectors without considering which elements match.
 
-Configuration lives in `eslint.config.cjs`, `.htmlvalidate.json`, and
+Configuration lives in `eslint.config.cjs`, `.htmlvalidate.json`,
 `.htmlvalidateignore`, and `.stylelintrc.json`. Library globals are declared only where used. These are
 development tools and do not change the static-site build or add browser code.
 For optional JavaScript autofixes, use `npm run lint:js -- --fix` and review the

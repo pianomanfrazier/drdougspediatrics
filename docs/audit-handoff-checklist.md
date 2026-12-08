@@ -246,6 +246,14 @@ they are not additional numbered findings in this report.
 
 ## Before auditor retest
 
+December 7 automated-testing followup: `npm test` now provides maintained payment
+unit/configuration and mocked Chromium checks through Netlify Dev, including
+dialog focus, validation, result feedback, duplicate protection, and reload
+locks. `npm run test:stripe` is a separate opt-in test-API check. This adds
+repeatable verification rather than a new report finding; it does not establish
+screen-reader speech or actual Stripe popup accessibility. See the
+[local test instructions](deployment.md#local-automated-payment-tests).
+
 - [ ] Fill in the release commit, deployment date, and exact URLs to retest.
 - [ ] Confirm the intended release is live and repeat checks on that version.
 - [ ] Complete real-phone zoom and desktop enlargement/reflow checks.

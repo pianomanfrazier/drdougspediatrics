@@ -45,7 +45,14 @@ test('invalid input is explicitly not processed, without a Stripe call', async (
   assert.equal((await api.run(' '.repeat(17000))).code, 413);
   assert.equal((await api.run('', 'GET')).code, 405);
   assert.equal((await api.run('', 'OPTIONS')).code, 204);
+  assert.equal((await api.run({ ...fixture(), token: { id: 'tok_<invalid>' } })).code, 400);
   assert.equal(api.calls.length, 0);
+});
+
+test('documented Stripe test-token names reach the same charge handler', async () => {
+  const api = backend(async () => { throw { type: 'StripeCardError' }; });
+  assert.equal((await api.run({ ...fixture(), token: { id: 'tok_visa_chargeDeclined' } })).data.status, 'declined');
+  assert.equal(api.calls[0][0].source, 'tok_visa_chargeDeclined');
 });
 
 test('only verified matching results can report success', async t => {
@@ -69,7 +76,7 @@ test('declines, pre-execution failures, and uncertain errors have distinct safe 
   }
 });
 
-function frontend({ fetch, storage = new Map(), storageFails = false, fastTimeout = false } = {}) {
+async function frontend({ fetch, storage = new Map(), storageFails = false, fastTimeout = false } = {}) {
   const elements = new Map();
   const document = { activeElement: null, getElementById(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -89,11 +96,12 @@ function frontend({ fetch, storage = new Map(), storageFails = false, fastTimeou
     removeItem: key => storage.delete(key)
   };
   vm.runInNewContext(frontendSource, {
-    document, window: { sessionStorage }, crypto: webcrypto, AbortController, Headers, Intl,
+    document, window: { sessionStorage, paymentConfigReady: Promise.resolve({ mode: 'test', publishableKey: 'pk_test_fixture', endpoint: '/.netlify/functions/payment' }) }, crypto: webcrypto, AbortController, Headers, Intl,
     setTimeout: fastTimeout ? fn => setTimeout(fn, 1) : setTimeout, clearTimeout,
     fetch: async (...args) => { calls.push(args); return fetch(...args); },
     StripeCheckout: { configure: options => { checkout = options; return { open() {} }; } }
   });
+  await new Promise(setImmediate);
   const el = id => document.getElementById(id);
   return { el, calls, storage, checkout: () => checkout,
     begin() {
@@ -105,7 +113,7 @@ const reply = (status, data) => ({ status, json: async () => data });
 const success = () => reply(200, { result_version: 1, status: 'succeeded', amount: 1234, currency: 'usd' });
 
 test('frontend reports confirmed success, resets entries, and sends at most once per attempt', async () => {
-  const ui = frontend({ fetch: async () => success() });
+  const ui = await frontend({ fetch: async () => success() });
   ui.begin(); assert.equal(ui.el('modal-button').disabled, true);
   await ui.token(); await ui.token();
   assert.match(ui.el('payment-status').textContent, /\$12.34.*confirmed/);
@@ -118,7 +126,7 @@ test('frontend reports confirmed success, resets entries, and sends at most once
 
 test('only explicit versioned declines/not-processed results permit correction', async () => {
   for (const [code, status] of [[402, 'declined'], [400, 'not_processed'], [503, 'not_processed']]) {
-    const ui = frontend({ fetch: async () => reply(code, { result_version: 1, status }) });
+    const ui = await frontend({ fetch: async () => reply(code, { result_version: 1, status }) });
     ui.begin(); await ui.token();
     assert.equal(ui.el('modal-button').disabled, false); assert.equal(ui.storage.size, 0);
     assert.equal(ui.el('payment-feedback').dataset.state, status);
@@ -131,12 +139,12 @@ test('network loss, malformed/old replies, and mismatched success stay locked ac
     async () => reply(424, { status: 'failed' }), async () => reply(200, { status: 'succeeded' }),
     async () => reply(200, { result_version: 1, status: 'succeeded', amount: 999, currency: 'usd' }),
     async () => reply(202, { result_version: 1, status: 'pending' })]) {
-    const ui = frontend({ fetch }); ui.begin(); await ui.token();
+    const ui = await frontend({ fetch }); ui.begin(); await ui.token();
     assert.equal(ui.el('modal-button').disabled, true); assert.equal(ui.el('payment-followup').hidden, false);
     assert.equal(ui.storage.size, 1);
     const saved = [...ui.storage.values()][0];
     for (const sensitive of ['00123', 'tok_fixture', '12.34']) assert.ok(!saved.includes(sensitive));
-    const reload = frontend({ fetch, storage: ui.storage });
+    const reload = await frontend({ fetch, storage: ui.storage });
     assert.equal(reload.el('modal-button').disabled, true);
     reload.begin(); assert.equal(reload.calls.length, 0);
   }
@@ -144,15 +152,15 @@ test('network loss, malformed/old replies, and mismatched success stay locked ac
 
 test('pending requests, timeout, cancellation, and unavailable storage are handled safely', async () => {
   let resolve;
-  const ui = frontend({ fetch: () => new Promise(done => { resolve = done; }) });
+  const ui = await frontend({ fetch: () => new Promise(done => { resolve = done; }) });
   ui.begin(); const pending = ui.token();
   ui.begin(); assert.equal(ui.calls.length, 1); assert.match(ui.el('payment-status').textContent, /Processing/);
   resolve(success()); await pending;
-  const canceled = frontend(); canceled.begin(); canceled.checkout().closed();
+  const canceled = await frontend(); canceled.begin(); canceled.checkout().closed();
   assert.equal(canceled.el('modal-button').disabled, false); assert.equal(canceled.calls.length, 0);
-  const blocked = frontend({ storageFails: true }); blocked.begin(); await blocked.token();
+  const blocked = await frontend({ storageFails: true }); blocked.begin(); await blocked.token();
   assert.equal(blocked.calls.length, 0); assert.match(blocked.el('payment-status').textContent, /not sent/);
-  const timed = frontend({ fastTimeout: true, fetch: (_, options) => new Promise((_, reject) => {
+  const timed = await frontend({ fastTimeout: true, fetch: (_, options) => new Promise((_, reject) => {
     options.signal.addEventListener('abort', () => reject(new Error('Timeout')));
   }) });
   timed.begin(); await timed.token(); assert.equal(timed.el('modal-button').disabled, true);
