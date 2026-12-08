@@ -20,7 +20,9 @@ server. `npm run lambda-serve` builds, watches, and serves functions on port 900
 The current frontend points to the live payment endpoint; use the
 [isolated payment test setup](docs/deployment.md) before exercising checkout.
 
-`npm test` remains an intentionally failing placeholder. See the
+`npm run test:payments` runs focused frontend and function tests with mocked
+Stripe responses; it never reads real credentials or sends payments. `npm test`
+remains an intentionally failing placeholder. See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
 remaining dependency advisories, and Netlify runtime limitations.
 
@@ -54,6 +56,11 @@ has not started.
 
 [Payment validation followup](docs/accessibility-repairs-2026-12-06.md#payment-validation-followup)
 is implemented locally with the existing 2–5 digit account rule retained; independent retesting remains pending.
+
+[Payment-result feedback](docs/accessibility-repairs-2026-12-06.md#payment-result-followup)
+is also repaired locally using the existing Checkout integration. Deploy the
+updated Netlify function before uploading the frontend; see the release notes in
+[deployment documentation](docs/deployment.md#payment-result-repair-release-order).
 
 ## Sections
 

@@ -80,6 +80,13 @@ The baseline Home scan reported five rule groups and 21 node findings; Payment P
 
 **Retest:** Stub success, decline, malformed response, and lost response; confirm visible and announced outcomes. Validate the real payment path separately in Stripe test mode.
 
+**December 7 repair:** visible status feedback and server-verified result handling
+are implemented locally on the existing legacy integration. Maintained mocked
+tests and focused Chromium checks cover success, decline, pending/uncertain
+outcomes, duplicate suppression, and reload protection. Actual Stripe test-mode,
+screen-reader announcements, deployed behavior, and assessor review remain
+pending. See the [repair record](accessibility-repairs-2026-12-06.md#payment-result-followup).
+
 ### Finding 05 Both pages disable mobile zoom
 
 **Priority:** High. **Status:** Open.

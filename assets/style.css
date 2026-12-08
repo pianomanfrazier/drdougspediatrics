@@ -171,6 +171,28 @@ h1 {
 }
 
 /* Payment Modal */
+.payment-feedback {
+    box-sizing: border-box;
+    max-width: 70em;
+    margin: 0 auto;
+}
+.payment-feedback p {
+    margin: 0;
+}
+.payment-feedback[data-state] {
+    margin: 1rem auto;
+    padding: 1rem;
+    background: #edf3f3;
+    color: var(--text-dark);
+    border-left: 4px solid #448989;
+}
+.payment-feedback #payment-followup {
+    margin-top: 0.75rem;
+}
+.payment-feedback a {
+    color: inherit;
+    text-decoration: underline;
+}
 dialog#payment-modal {
     box-sizing: border-box;
     width: 22rem;

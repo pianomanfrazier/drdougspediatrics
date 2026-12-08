@@ -1,79 +1,63 @@
-require("dotenv").config();
+require('dotenv').config();
 
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
-
-const statusCode = 200;
+const secretKey = process.env.STRIPE_SECRET_KEY;
+const stripe = require('stripe')(secretKey);
+const liveMode = /^(sk|rk)_live_/.test(secretKey || '');
 const headers = {
-  "Access-Control-Allow-Origin": "*", // TODO: change this to production URL
-  "Access-Control-Allow-Headers": "Content-Type"
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store'
 };
+const result = (statusCode, status, extra = {}) => ({
+  statusCode, headers,
+  body: JSON.stringify({ result_version: 1, status, ...extra })
+});
 
 exports.handler = async function(event) {
-  // We only care to do anything if this is our POST request.
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode,
-      headers,
-      body: "This was not a POST request!"
-    };
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+  if (event.httpMethod !== 'POST') return result(405, 'not_processed');
+  if (typeof event.body !== 'string') return result(400, 'not_processed');
+  if (Buffer.byteLength(event.body, 'utf8') > 16384) return result(413, 'not_processed');
+
+  let data;
+  try { data = JSON.parse(event.body); }
+  catch { return result(400, 'not_processed'); }
+  // Retain the legacy request format for cached pages, but derive the office
+  // reference on the server instead of accepting an arbitrary description.
+  const reference = typeof data?.description === 'string'
+    ? /^Payment for acct#\s+(\d{2,5})\s*$/.exec(data.description)?.[1] : null;
+  if (!reference || !Number.isSafeInteger(data.amount) || data.amount < 50 || data.amount > 99999999 ||
+      typeof data.token?.id !== 'string' || !/^tok_[a-zA-Z0-9]+$/.test(data.token.id) ||
+      typeof data.idempotency_key !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.idempotency_key)) {
+    return result(400, 'not_processed');
   }
-
-  // Parse the body contents into an object.
-  const data = JSON.parse(event.body);
-
-  // Make sure we have all required data. Otherwise, get outta here.
-  if (!data.token || !data.amount || !data.idempotency_key || !data.description) {
-    const message = "Required information is missing!";
-
-    console.error(message);
-
-    return {
-      statusCode,
-      headers,
-      body: JSON.stringify({
-        status: "failed",
-        message
-      })
-    };
-  }
-
-  let charge;
 
   try {
-    charge = await stripe.charges.create(
-      {
-        amount: data.amount,
-        currency: "usd",
-        source: data.token.id,
-        receipt_email: data.token.email,
-        description: data.description
-      },
-      {
-        idempotencyKey: data.idempotency_key
-      }
-    );
-  } catch (e) {
-    console.error(e.message);
+    const charge = await stripe.charges.create({
+      amount: data.amount,
+      currency: 'usd',
+      source: data.token.id,
+      receipt_email: typeof data.token.email === 'string' ? data.token.email : undefined,
+      description: `Payment for acct# ${reference}`,
+      metadata: { account_number: reference }
+    }, { idempotencyKey: data.idempotency_key });
 
-    return {
-      statusCode: 424,
-      headers,
-      body: JSON.stringify({
-        status: "failed",
-        message: e.message
-      })
-    };
+    const matches = charge && charge.amount === data.amount && charge.currency === 'usd' && charge.livemode === liveMode;
+    if (matches && charge.status === 'succeeded' && charge.paid === true && charge.captured === true) {
+      return result(200, 'succeeded', { amount: charge.amount, currency: charge.currency });
+    }
+    if (matches && charge.status === 'failed' && charge.paid === false) return result(402, 'declined');
+    if (matches && charge.status === 'pending') return result(202, 'pending');
+    return result(502, 'unknown');
+  } catch (error) {
+    if (error?.type === 'StripeCardError') return result(402, 'declined');
+    // Authentication failures happen before charge creation. Network, API, and
+    // idempotency errors can follow a charge, so never report those as declines.
+    if (['StripeAuthenticationError', 'StripePermissionError'].includes(error?.type)) {
+      return result(503, 'not_processed');
+    }
+    return result(502, 'unknown');
   }
-
-  const status =
-    charge === null || charge.status !== "succeeded" ? "failed" : charge.status;
-
-  return {
-    statusCode,
-    headers,
-    body: JSON.stringify({
-      status,
-      message: "Charge successfully created!"
-    })
-  };
 };

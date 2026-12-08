@@ -50,7 +50,46 @@ When implementing:
 6. Keep test tokens and requests on the test endpoint. Verify that staged pages never post payments to the live endpoint and production pages keep their intended live configuration.
 7. Verify configuration and responses with mocks first, then exercise Stripe test payments. Use dummy office account references. Include success, decline, cancellation, and lost-response cases and confirm that no live payment is created.
 
-The current missing `message-box` defect still affects meaningful end-to-end testing. Handle visible and accessible test results as part of this work, with its scope recorded in audit finding 04. Preparing isolated tests does not by itself authorize the full Checkout migration or broader accessibility remediation.
+The missing `message-box` defect was repaired locally on December 7, with its
+scope recorded in local audit finding 04. Mocked results are verified; real
+Stripe test-mode checks remain pending. Preparing isolated tests does not by
+itself authorize the full Checkout migration or broader accessibility remediation.
+
+## Payment-result repair release order
+
+December 7, 2026: implemented locally on the existing legacy Checkout/Charges
+integration. No SDK/API upgrade, custom test server, credential change, or remote
+deployment is included. `npm run test:payments` uses synthetic fixtures and
+in-memory Stripe/browser mocks without loading `.env` or making network requests.
+`npm run lambda-build` regenerates the tracked function bundle.
+
+1. Deploy the updated Netlify payment function **before** uploading the frontend
+   to HostGator. It retains the legacy request format and adds a versioned result
+   contract. The Netlify endpoint remains a live production dependency.
+2. Upload the updated `index.html`, `assets/payment.js`, and `assets/style.css`,
+   preserving the PDF exclusions below. The HTML uses a versioned payment-script
+   URL to avoid reusing the old result handler from browser cache.
+3. Verify the deployed version and isolated test-mode success/decline/cancel and
+   lost-response scenarios before treating this as an end-to-end payment pass.
+   Do not complete live payments as a routine check.
+
+The new frontend treats old/unversioned function responses as **unconfirmed**,
+even if they say succeeded or failed. Rolling the function back while the new
+frontend is live therefore requires coordinating a frontend rollback as well.
+
+During a request, further submissions are disabled. An uncertain or pending
+result keeps payments disabled in that tab after reload, with a visible office
+phone link. Session storage holds only an opaque attempt ID and timestamp; it
+does not hold the account reference, amount, card data, or Stripe token. If that
+storage is unavailable, the browser does not send a charge request.
+
+There is no automatic status-recovery endpoint in this repair. The office must
+check Stripe before advising someone to pay again; after confirming no payment
+was received, the customer can close the affected tab and start a fresh visit.
+This protection does not extend across separate browsers/devices or new visits.
+The existing 2–5 digit account rule is preserved, including leading zeros. Both
+client and server enforce integer USD cents and the Stripe technical range of
+$0.50–$999,999.99; these are not office-approved billing limits.
 
 ## Keep HostGator deployment simple
 

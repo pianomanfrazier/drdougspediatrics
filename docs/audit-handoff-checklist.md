@@ -204,6 +204,20 @@ the contact-bar repair under ADA-013 is retained.
   direction on December 7. Independent retesting remains pending.
   **Requirement:** WCAG 3.3.2 Labels or Instructions (A).
 
+- [x] **Local finding 04 — Show a usable payment result.** Added visible,
+  screen-reader status feedback for processing, confirmed success, decline,
+  not-processed, and unconfirmed outcomes. A lost response does not say the
+  payment failed. Further submissions are blocked while pending or uncertain,
+  including reloads in the same tab, with an office contact link for assistance.
+  Server responses distinguish verified paid/captured charges from uncertainty.
+  **Requirement:** supports WCAG 4.1.3 Status Messages (AA) for the newly rendered
+  feedback. This is a functional repair mentioned in both reviews, not another
+  numbered external finding. **Verified:** 13 automated mocked tests; Chromium
+  mocked frontend/function scenarios, narrow layout, and targeted axe scan.
+  **Retest:** actual screen-reader announcements, isolated Stripe test-mode
+  processing, office reconciliation, and the deployed release. See the
+  [result repair record](accessibility-repairs-2026-12-06.md#payment-result-followup).
+
 ## Remaining report findings
 
 These items have not been implemented yet. Add a plain-language change summary,
@@ -217,9 +231,9 @@ the report's WCAG mapping, and retest evidence as each is completed. The
 - [ ] **ADA-023 — OperaDDS:** correct rating, badge, and review-date contrast.
 
 The checklist covers all 26 report IDs. There is no ADA-005 in the assessment.
-The payment result/status-message and Checkout return/cancel recommendations must
-also be verified when the new payment flow is implemented; they are not additional
-numbered findings in this report.
+Legacy payment-result feedback is repaired locally as recorded above. Hosted
+Checkout return/cancel recommendations remain part of the deferred migration;
+they are not additional numbered findings in this report.
 
 ## Before auditor retest
 
