@@ -18,6 +18,12 @@ Address the external WCAG 2.1 AA assessment and the [November 20 local audit](ac
 
 ## Assessment scope and evidence
 
+December 8 Checkout followup: the hosted payment item's description now includes
+“Payment for account” followed by the entered office reference, preserving leading
+zeros. This supports review of the payment details; it does not close an additional
+audit finding. Source-level verification covers the description; deployed Stripe
+display still needs a fresh Checkout Session after deployment.
+
 RSI Security tested Home, Payment Plans, and three patient PDFs on November 19, 2026, with developer payment-flow confirmation dated November 20. The report is marked confidential: keep the original and detailed evidence outside this public repository. This plan paraphrases actionable findings without reproducing report pages or contact details. Recommendations in the report are evidence for planning, not authorization to contact vendors, deploy, or change accounts.
 
 | Measure | Reported total |

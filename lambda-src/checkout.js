@@ -90,7 +90,8 @@ exports.handler = async event => {
       const created = await stripe.checkout.sessions.create({
         mode: 'payment', allowed_payment_method_types: ['card'], adaptive_pricing: { enabled: false },
         line_items: [{ price_data: { currency: 'usd', unit_amount: data.amount,
-          product_data: { name: "Payment to Dr. Doug's Pediatric Dentistry" } }, quantity: 1 }],
+          product_data: { name: "Payment to Dr. Doug's Pediatric Dentistry",
+            description: `Payment for account ${data.account_number}` } }, quantity: 1 }],
         client_reference_id: data.account_number, metadata,
         payment_intent_data: { metadata, capture_method: 'automatic', description: `Payment for acct# ${data.account_number}` },
         success_url: `${origin}/?checkout_return=success&checkout_session={CHECKOUT_SESSION_ID}&checkout_attempt=${data.attempt_id}`,

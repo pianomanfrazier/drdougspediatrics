@@ -41,6 +41,7 @@ test('server-created Sessions have fixed USD totals, office references, trusted 
   assert.deepEqual(creations[0], creations[1]);
   const args = creations[0][1];
   assert.equal(args.line_items[0].price_data.unit_amount, 1234);
+  assert.equal(args.line_items[0].price_data.product_data.description, 'Payment for account 00123');
   assert.equal(args.line_items[0].quantity, 1);
   assert.equal(args.client_reference_id, '00123');
   assert.equal(args.metadata.account_number, '00123');
