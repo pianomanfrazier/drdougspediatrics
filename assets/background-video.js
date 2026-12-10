@@ -10,6 +10,18 @@
 
     template.remove();
 
+    function fitVideo() {
+        if (!frame) return;
+        // Wrapped content can make the hero taller than the viewport. Round
+        // outward to keep fractional layout pixels from revealing the photo.
+        const width = Math.ceil(Math.max(container.clientWidth, container.clientHeight * 16 / 9)) + 2;
+        frame.style.width = `${width}px`;
+        frame.style.height = `${width * 9 / 16}px`;
+    }
+
+    new ResizeObserver(fitVideo).observe(document.querySelector('#video-container'));
+    window.addEventListener('resize', fitVideo);
+
     function stop() {
         // Removing the player stops playback even if its API or network fails.
         if (frame) frame.remove();
@@ -24,6 +36,7 @@
         frame.removeAttribute('data-src');
         frame.hidden = false;
         frame.src = source;
+        fitVideo();
         container.append(frame);
         label.textContent = 'Pause background video';
         button.dataset.playing = 'true';

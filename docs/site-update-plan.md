@@ -118,6 +118,17 @@ independent conformance determination or complete assistive-technology coverage.
 
 ## Delivery sequence and effort
 
+December 10 hero-video sizing repair: the player now covers the actual hero
+container rather than the viewport. After a remaining strip was reported in
+Firefox at 320px, the initial container-unit approach was replaced with measured
+pixel dimensions, a ResizeObserver on the hero, and a window-resize listener.
+Both dimensions retain 16:9 proportions and round outward to avoid fractional
+gaps. Local Chromium and Firefox checks covered 320–1920px widths and 320px with
+200% root text sizing, keyboard pause/play, focus retention, and reduced-motion
+fallback. Live Vimeo was also inspected in Firefox at 320px; the exact reported
+strip was not reproduced in the test browser. User-browser/deployment confirmation
+remains pending. This is a regression repair, not another report finding.
+
 December 8 title/tagline update (supersedes the December 6 deferral above):
 Ryan requested a stronger overlay, darker text, and larger mobile typography.
 The gray video overlay now has 0.75 opacity. The initial `#111` title/tagline
