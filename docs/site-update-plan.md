@@ -265,9 +265,10 @@ this offline suite; see README for the exact scope. No audit closure is implied.
 
 **New verification followup:** the initial 320px Home scan flags all three
 horizontal table wrappers with `scrollable-region-focusable`: keyboard users need
-to be able to reach and scroll these regions (WCAG 2.1.1). Keep this finding open
-alongside table/reflow work (ADA-007/027 and local 11); it is not an additional
-numbered external report issue. The test deliberately fails until repaired.
+to be able to reach and scroll these regions (WCAG 2.1.1). This supplements
+table/reflow work (ADA-007/027 and local 11); it is not an additional numbered
+external report issue. The initial test failure is preserved in the record below;
+the repair is recorded in the subsequent followup.
 
 Verification on December 10 under Node 24.18.1: lint and all 24 payment/configuration
 unit tests passed. The complete browser run on port 8888 passed 34 of 35 tests:
@@ -275,6 +276,23 @@ all 25 existing payment tests and nine of the ten new accessibility cases passed
 The remaining failure is the three table scroll regions in the 320px Home scan;
 no rules were disabled or violation baselines added. Incomplete contrast results
 remain in the JSON reports for manual review. No real Stripe requests were made.
+
+December 10 table-scrolling repair: all three wrappers are named native sections
+with an HTML `tabindex="0"` fallback. The small `assets/tables.js` script removes
+Tab stops when content fits and observes wrapper/table resizing and font loading
+to restore them when scrolling is needed. Native arrow-key scrolling and the
+existing teal focus ring are retained; no custom key handling is added. Chromium
+checks now pass for the previously failing axe scan, keyboard entry/exit and
+scrolling in both directions, responsive Tab stops, enlarged text and disabled
+JavaScript. Live deployment and screen-reader checks remain pending.
+
+Post-repair verification on December 10: `npm run lint` and `npm test` passed
+under Node 24.18.1: all 24 unit/configuration tests and all 37 Chromium browser
+tests, including the 12 accessibility/keyboard cases. No axe rules were disabled
+and no violation baselines were added. The original table failure is repaired;
+other incomplete/manual checks remain outside this pass.
+The two table keyboard tests also passed in Firefox, including the
+no-JavaScript fallback.
 
 `npm test` runs the maintained mocked payment unit/configuration and Chromium
 checks through Netlify Dev. `npm run test:stripe` separately exercises the real

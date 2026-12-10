@@ -110,6 +110,48 @@ test('all 13 expanded accordion panels', async ({ page }, testInfo) => {
   }
 });
 
+test('overflowing tables support keyboard scrolling and adapt their Tab stops', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await home(page);
+  const wrappers = page.locator('.table-wrapper');
+  await expect(wrappers).toHaveCount(3);
+  for (const name of ['Hours', 'Small Smiles Regular Cleanings', 'Small Smiles Emergency Appointments']) {
+    const region = page.getByRole('region', { name, exact: true });
+    await expect(region).toHaveAttribute('tabindex', '0');
+    await region.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    await expect(region).toHaveCSS('outline-color', 'rgb(68, 137, 137)');
+    await expect(region).toHaveCSS('outline-width', '4px');
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBe(0);
+    await page.keyboard.press('Tab');
+    await expect(region).not.toBeFocused();
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('.table-wrapper[tabindex="-1"]')).toHaveCount(3);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await expect(page.locator('.table-wrapper[tabindex="0"]')).toHaveCount(3);
+});
+
+test.describe('tables without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } });
+  test('the HTML fallback keeps native keyboard scrolling available', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.table-wrapper[tabindex="0"]')).toHaveCount(3);
+    const region = page.getByRole('region', { name: 'Hours', exact: true });
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    await expect(region).not.toBeFocused();
+  });
+});
+
 for (const status of ['succeeded', 'expired', 'unknown']) {
   test(`payment feedback: ${status}`, async ({ page }, testInfo) => {
     // Mock the status endpoint only. No Session or payment is created.

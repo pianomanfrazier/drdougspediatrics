@@ -251,12 +251,17 @@ December 10 automated regression checks: `npm run test:a11y` now scans first-par
 WCAG 2.1 A/AA rules through Playwright/axe and is included in `npm test`. See README
 for coverage and offline/vendor exclusions; results are not assessor approval.
 
-- [ ] **Additional verification finding — keyboard scrolling of tables:** the
-  320px Home scan flags all three table wrappers with
-  `scrollable-region-focusable` (WCAG 2.1.1 Keyboard). Provide keyboard access and
-  verify scrolling without trapping focus. This supplements ADA-007/027/local 11;
-  it does not add an external report ID. The automated test remains failing until
-  repaired.
+- [x] **Additional verification finding — keyboard scrolling of tables:** all
+  three table wrappers are now named native sections. Overflowing tables enter
+  the Tab order, use the existing teal focus ring, and scroll with native arrow
+  keys; Tab leaves normally. Tab stops are removed when the tables fit and
+  recalculated after resizing or font changes. HTML retains keyboard access
+  without JavaScript. **Requirement:** WCAG 2.1.1 Keyboard. **Checked:** Chromium
+  keyboard scrolling in both directions, focus styling, Tab entry/exit, desktop
+  resizing, 200% root text sizing, no-JavaScript fallback, and axe scans.
+  The two table keyboard tests also pass in Firefox.
+  **Retest:** live release and screen-reader region/table navigation. This
+  supplements ADA-007/027/local 11; it does not add an external report ID.
 
 December 8 hosted Checkout followup: the account/amount dialog now includes a
 review and Edit details step before redirecting to Stripe's hosted payment page.

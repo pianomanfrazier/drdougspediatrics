@@ -51,9 +51,11 @@ The WCAG filter does not include axe's additional best-practice rules. Retain
 manual keyboard, screen-reader, zoom/reflow, media, and live-vendor checks;
 passing scans do not establish conformance.
 
-December 10 initial scan: the 320px Home scan reports
-`scrollable-region-focusable` on all three table wrappers. This is a tracked,
-unsuppressed failure; `npm test` will remain red until it is repaired.
+December 10 table followup: the initial `scrollable-region-focusable` findings
+are repaired. The three named table regions enter the Tab order only while they
+overflow, retain native arrow-key scrolling, and use the shared focus outline.
+Keyboard regression checks cover scrolling, leaving with Tab, responsive Tab
+stops, enlarged text, and the no-JavaScript fallback.
 
 `npm run test:stripe` explicitly reads test credentials, creates/expires test
 Checkout Sessions, and creates a $1 test charge to check legacy compatibility.
