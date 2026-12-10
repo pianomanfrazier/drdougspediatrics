@@ -11,7 +11,7 @@ if (realStripe) {
 
 module.exports = defineConfig({
   testDir: './tests/browser',
-  testMatch: realStripe ? 'stripe.spec.cjs' : 'payments.spec.cjs',
+  testMatch: realStripe ? 'stripe.spec.cjs' : ['payments.spec.cjs', 'accessibility.spec.cjs'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

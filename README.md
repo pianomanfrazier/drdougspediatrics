@@ -27,6 +27,34 @@ Install the test browser once with `npx playwright install chromium`, then run
 tests through Netlify Dev. It does not load `.env` or contact Stripe. Individual
 commands are `npm run test:payments` and `npm run test:browser`.
 
+`npm run test:a11y` runs the automated accessibility checks separately using
+`@axe-core/playwright`. They also run as part of `npm test` / `npm run test:browser`.
+Stop any local server on port 8888 first; Playwright starts its own mocked Netlify
+Dev instance. No Stripe credentials or payments are needed.
+
+The suite checks WCAG 2.1 A/AA rules on Home and Payment Plans at 320px and 1280px,
+the payment dialog's entry/error/review states, all 13 expanded accordion panels,
+and mocked success, expired/cancelled, and uncertain payment feedback. Every scan
+writes a full `axe-*.json` report under ignored `test-results/` and attaches it to
+the test result. Failures list rule IDs, affected selectors, and repair guidance;
+the JSON also preserves incomplete results for manual review. For an HTML report,
+run `npm run test:a11y -- --reporter=list,html`, then `npx playwright show-report`.
+
+These are **offline first-party regression checks**. External scripts, fonts,
+stylesheets, map tiles, and vendor requests are blocked; vendor iframe documents
+are replaced by placeholders while their actual parent markup remains scanned.
+The CDN-dependent map initialization is omitted. This does not verify Cherry,
+OperaDDS, Stripe's hosted UI, Vimeo content, generated Leaflet controls, PDFs,
+production fonts, or contrast across live video frames. Native dialog scans
+target the active dialog; page scans cover the rest of the page separately.
+The WCAG filter does not include axe's additional best-practice rules. Retain
+manual keyboard, screen-reader, zoom/reflow, media, and live-vendor checks;
+passing scans do not establish conformance.
+
+December 10 initial scan: the 320px Home scan reports
+`scrollable-region-focusable` on all three table wrappers. This is a tracked,
+unsuppressed failure; `npm test` will remain red until it is repaired.
+
 `npm run test:stripe` explicitly reads test credentials, creates/expires test
 Checkout Sessions, and creates a $1 test charge to check legacy compatibility.
 It is excluded from `npm test`; see the setup and manual release checks in the

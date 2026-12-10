@@ -92,7 +92,7 @@ test('routine browser configuration cannot select real Stripe tests or read dote
   }
   const normal = configure({ STRIPE_SECRET_KEY: 'sk_live_fixture' });
   assert.equal(normal.reads, 0);
-  assert.equal(normal.config.testMatch, 'payments.spec.cjs');
+  assert.deepEqual(Array.from(normal.config.testMatch), ['payments.spec.cjs', 'accessibility.spec.cjs']);
   assert.equal(normal.config.webServer.env.PAYMENT_TEST_MOCKS, '1');
   const optIn = { RUN_STRIPE_TESTS: '1', STRIPE_SECRET_KEY: 'sk_test_fixture', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture' };
   assert.equal(configure(optIn).config.testMatch, 'stripe.spec.cjs');

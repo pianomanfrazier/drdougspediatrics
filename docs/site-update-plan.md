@@ -255,6 +255,27 @@ Record residual barriers explicitly. Do not claim entire pages conform by simply
 
 ## Verification and closure
 
+December 10 automated accessibility followup: `@axe-core/playwright` is integrated
+with the mocked Playwright suite (`npm run test:a11y`, also included in `npm test`).
+It scans WCAG 2.1 A/AA rules on both page shells at 320px/1280px, payment entry,
+validation and review, all 13 opened accordion panels, and mocked payment-result
+states. Full JSON reports preserve violations and incomplete/manual-review items.
+Vendor documents, CDN assets/fonts, generated map controls and PDFs remain outside
+this offline suite; see README for the exact scope. No audit closure is implied.
+
+**New verification followup:** the initial 320px Home scan flags all three
+horizontal table wrappers with `scrollable-region-focusable`: keyboard users need
+to be able to reach and scroll these regions (WCAG 2.1.1). Keep this finding open
+alongside table/reflow work (ADA-007/027 and local 11); it is not an additional
+numbered external report issue. The test deliberately fails until repaired.
+
+Verification on December 10 under Node 24.18.1: lint and all 24 payment/configuration
+unit tests passed. The complete browser run on port 8888 passed 34 of 35 tests:
+all 25 existing payment tests and nine of the ten new accessibility cases passed.
+The remaining failure is the three table scroll regions in the 320px Home scan;
+no rules were disabled or violation baselines added. Incomplete contrast results
+remain in the JSON reports for manual review. No real Stripe requests were made.
+
 `npm test` runs the maintained mocked payment unit/configuration and Chromium
 checks through Netlify Dev. `npm run test:stripe` separately exercises the real
 Stripe test API with test credentials; it is excluded from routine runs. Run

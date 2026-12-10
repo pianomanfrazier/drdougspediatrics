@@ -247,6 +247,17 @@ additional numbered findings in this report.
 
 ## Before auditor retest
 
+December 10 automated regression checks: `npm run test:a11y` now scans first-party
+WCAG 2.1 A/AA rules through Playwright/axe and is included in `npm test`. See README
+for coverage and offline/vendor exclusions; results are not assessor approval.
+
+- [ ] **Additional verification finding — keyboard scrolling of tables:** the
+  320px Home scan flags all three table wrappers with
+  `scrollable-region-focusable` (WCAG 2.1.1 Keyboard). Provide keyboard access and
+  verify scrolling without trapping focus. This supplements ADA-007/027/local 11;
+  it does not add an external report ID. The automated test remains failing until
+  repaired.
+
 December 8 hosted Checkout followup: the account/amount dialog now includes a
 review and Edit details step before redirecting to Stripe's hosted payment page.
 Amounts such as `100`, `100.5`, and `100.50` are accepted. Result status is verified
