@@ -14,7 +14,7 @@ test.beforeEach(async ({ page, context }) => {
       if (request.method() === 'POST') escaped.push(url.origin + url.pathname);
       return route.abort();
     }
-    if (url.pathname === '/assets/map.js') return route.fulfill({ contentType: 'application/javascript', body: '' });
+    if (url.pathname === '/assets/map-loader.js') return route.fulfill({ contentType: 'application/javascript', body: '' });
     if (url.pathname !== endpoint || request.method() !== 'POST') return route.continue();
     const body = request.postDataJSON(); posts.push(body);
     if (body.action === 'create') {

@@ -45,8 +45,9 @@ stylesheets, map tiles, and vendor requests are blocked; vendor iframe documents
 are replaced by placeholders while their actual parent markup remains scanned.
 The CDN-dependent map initialization is omitted. This does not verify Cherry,
 OperaDDS, Stripe's hosted UI, Vimeo content, generated Leaflet controls, PDFs,
-production fonts, or contrast across live video frames. Native dialog scans
-target the active dialog; page scans cover the rest of the page separately.
+or contrast across live video frames. The site's locally hosted fonts load
+during the scans. Native dialog scans target the active dialog; page scans
+cover the rest of the page separately.
 The WCAG filter does not include axe's additional best-practice rules. Retain
 manual keyboard, screen-reader, zoom/reflow, media, and live-vendor checks;
 passing scans do not establish conformance.

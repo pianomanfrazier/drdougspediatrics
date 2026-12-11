@@ -261,6 +261,16 @@ The reports include externally hosted content that loads during each visit.
 Use them alongside the keyboard and axe tests when preparing retest evidence.
 The README describes the checks and report locations.
 
+December 10 performance followup. The pages now serve the existing fonts and
+Normalize CSS locally. Home defers the map and lower embeds and uses WebP for
+the hero, office exterior, and hospital photos. Across three mobile Lighthouse
+runs per page before and after, median performance rose from 96 to 100 on Home
+and 77 to 82 on Payment Plans. These measurements used the local static server.
+The 320px browser check covered reduced motion, hero playback and pause, map
+popup keyboard controls, and directions with the map CDN blocked. The Diagnostic
+Tools accordion loaded its Vimeo frame, but Vimeo restricted playback on the
+test connection. HostGator timings and that video's playback need a live recheck.
+
 December 10 automated accessibility followup: `@axe-core/playwright` is integrated
 with the mocked Playwright suite (`npm run test:a11y`, also included in `npm test`).
 It scans WCAG 2.1 A/AA rules on both page shells at 320px/1280px, payment entry,

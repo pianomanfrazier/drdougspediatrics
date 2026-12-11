@@ -18,7 +18,7 @@ test.beforeEach(async ({ context, baseURL }) => {
     if (url.origin === base) {
       // The CDN-dependent map is outside this offline suite; the first-party
       // map section/address/link remain scanned. Do not fake a Leaflet pass.
-      if (url.pathname === '/assets/map.js') {
+      if (url.pathname === '/assets/map-loader.js') {
         return route.fulfill({ contentType: 'application/javascript', body: '' });
       }
       if (request.method() !== 'GET' && request.method() !== 'HEAD') {
@@ -28,7 +28,7 @@ test.beforeEach(async ({ context, baseURL }) => {
       return route.continue();
     }
     // Preserve real parent iframe markup/names but replace vendor documents.
-    // No Stripe, Cherry, OperaDDS, Vimeo, tiles, CDN scripts or fonts are loaded.
+    // No Stripe, Cherry, OperaDDS, Vimeo, tiles or CDN scripts are loaded.
     if (request.isNavigationRequest()) {
       return route.fulfill({ contentType: 'text/html', body:
         '<!doctype html><html lang="en"><title>External content excluded</title><main>Vendor content is tested separately.</main></html>' });

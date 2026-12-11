@@ -1,6 +1,6 @@
 {
   "extends": ["stylelint-config-recommended"],
-  "ignoreFiles": ["node_modules/**", "lambda/**", ".netlify/**", "test-results/**", "playwright-report/**", ".lighthouseci/**"],
+  "ignoreFiles": ["assets/vendor/normalize/normalize-5.0.0.min.css", "node_modules/**", "lambda/**", ".netlify/**", "test-results/**", "playwright-report/**", ".lighthouseci/**"],
   "rules": {
     "no-descending-specificity": null
   },

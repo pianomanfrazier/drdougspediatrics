@@ -1,4 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Catamaran:wght@900&family=Roboto&display=swap');
+@font-face {
+    font-family: Catamaran;
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+    src: url("./fonts/catamaran-latin-900.woff2") format("woff2");
+}
+@font-face {
+    font-family: Roboto;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("./fonts/roboto-latin-400.woff2") format("woff2");
+}
 /* COLORS */
 :root {
     --color-grey: #556370;
@@ -349,7 +362,7 @@ input.error {
     bottom: 0;
     right: 0;
     z-index: -99;
-    background-image: url("/assets/images/DrDougCover.png");
+    background-image: url("/assets/images/DrDougCover.webp");
     background-size: cover;
 }
 #bgvid iframe {
@@ -515,6 +528,12 @@ nav a:active, nav a:hover {
 #mapid {
     min-width: 100px;
     min-height: 300px;
+}
+.map-address {
+    margin: 1em;
+}
+#mapid.leaflet-container .map-address {
+    display: none;
 }
 #mapid .map-popup-close {
     position: absolute;
@@ -958,6 +977,9 @@ thead th {
 }
 .w-100 {
     width: 100%;
+}
+img.w-100 {
+    height: auto;
 }
 .m-auto {
     margin-right: auto;
