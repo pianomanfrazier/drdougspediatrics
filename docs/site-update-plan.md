@@ -276,6 +276,11 @@ viewport widths up to 768px. Wider viewports request 720p. A local Chrome check
 with live Vimeo confirmed 540p at 390px and 720p at 1280px. Keyboard pause and
 play, resizing during playback, and the reduced-motion photo fallback passed.
 
+The Small Smiles Club link now names the sign-up form. All
+lazy-loaded homepage images declare their source dimensions. The local
+Lighthouse link-text and image-dimensions checks passed. Lighthouse still
+reported third-party cookies from the OperaDDS reviews and Vimeo embeds.
+
 December 10 automated accessibility followup: `@axe-core/playwright` is integrated
 with the mocked Playwright suite (`npm run test:a11y`, also included in `npm test`).
 It scans WCAG 2.1 A/AA rules on both page shells at 320px/1280px, payment entry,
