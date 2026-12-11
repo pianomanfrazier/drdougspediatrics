@@ -365,6 +365,11 @@ input.error {
     background-image: url("/assets/images/DrDougCover.webp");
     background-size: cover;
 }
+@media (max-width: 768px) {
+    #bgvid {
+        background-position: center;
+    }
+}
 #bgvid iframe {
     border: 0;
     /* background-video.js fits the 16:9 player to the actual hero size. */
