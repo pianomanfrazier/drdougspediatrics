@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { copyPublicSite } = require('./copy-public-site.cjs');
 const { spawn } = require('node:child_process');
 const { testConfig } = require('../tests/support/test-config.cjs');
 
@@ -11,11 +12,7 @@ if (process.env.PAYMENT_TEST_MOCKS !== '1') {
 // Netlify serves only a public snapshot, never .env, source, or repository files.
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, '.netlify/payment-public');
-fs.rmSync(target, { recursive: true, force: true });
-fs.mkdirSync(target, { recursive: true });
-for (const entry of ['index.html', 'payment-plans', 'assets']) {
-  fs.cpSync(path.join(root, entry), path.join(target, entry), { recursive: true });
-}
+copyPublicSite(target);
 console.log('Prepared public files for local Netlify Dev. Restart after source edits.');
 
 const workspace = path.join(root, '.netlify/payment-dev');

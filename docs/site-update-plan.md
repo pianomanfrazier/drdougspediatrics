@@ -255,6 +255,12 @@ Record residual barriers explicitly. Do not claim entire pages conform by simply
 
 ## Verification and closure
 
+Lighthouse now audits Home and Payment Plans on pull requests and pushes to
+`master`. The same mobile audit runs locally with `npm run lighthouse`.
+The reports include externally hosted content that loads during each visit.
+Use them alongside the keyboard and axe tests when preparing retest evidence.
+The README describes the checks and report locations.
+
 December 10 automated accessibility followup: `@axe-core/playwright` is integrated
 with the mocked Playwright suite (`npm run test:a11y`, also included in `npm test`).
 It scans WCAG 2.1 A/AA rules on both page shells at 320px/1280px, payment entry,

@@ -3,3 +3,4 @@ lambda/
 .netlify/
 test-results/
 playwright-report/
+.lighthouseci/

@@ -18,6 +18,7 @@
     "test:payments": "node tests/payment-results.test.cjs && node tests/checkout.test.cjs && node tests/payment-config.test.cjs",
     "test:browser": "RUN_STRIPE_TESTS=0 playwright test",
     "test:a11y": "RUN_STRIPE_TESTS=0 playwright test accessibility.spec.cjs",
+    "lighthouse": "node scripts/prepare-lighthouse.cjs && lhci collect --config=lighthouserc.json && lhci assert --config=lighthouserc.json",
     "test:stripe": "RUN_STRIPE_TESTS=1 playwright test"
   },
   "repository": {
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.58.2",
     "eslint": "^10.16.0",
     "eslint-plugin-html": "^8.2.1",

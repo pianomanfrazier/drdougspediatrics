@@ -3,7 +3,7 @@ const globals = require('globals');
 const html = require('eslint-plugin-html');
 
 module.exports = [
-  { ignores: ['lambda/**', 'node_modules/**', '.netlify/**', 'test-results/**', 'playwright-report/**'] },
+  { ignores: ['lambda/**', 'node_modules/**', '.netlify/**', 'test-results/**', 'playwright-report/**', '.lighthouseci/**'] },
   {
     files: ['**/*.{js,cjs}', '**/*.html'],
     rules: js.configs.recommended.rules

@@ -65,6 +65,29 @@ See the
 [Node 24 verification record](docs/node-24-verification.md) for checks performed,
 remaining dependency advisories, and Netlify runtime limitations.
 
+## Lighthouse
+
+With the pinned Node version, npm dependencies and Chrome installed, run
+`npm run lighthouse`. Set `CHROME_PATH` to your Chromium executable if needed.
+The command starts a local server on an available port and runs one mobile
+Lighthouse audit each for Home and Payment Plans. Open the two HTML reports
+under `.lighthouseci/` for the scores, affected elements and audit details.
+The JSON files in the same directory are suitable for comparison between runs.
+Each run replaces the previous local reports.
+
+The audits measure accessibility, performance, best practices and SEO. The
+pages load their usual external assets and embedded providers, so results can
+vary with network conditions and vendor availability. Home uses a static test
+payment configuration. The audit only loads the pages and needs no Stripe keys.
+Use `npm run test:a11y` for keyboard interactions and payment-dialog states.
+
+The Lighthouse GitHub Actions workflow runs on pull requests, pushes to
+`master` and manual dispatch. It retains the reports as workflow artifacts for
+seven days. A failed page status, missing page title or missing page language
+fails the check. Accessibility scores below 100 produce a warning for review.
+The other category scores are reported without thresholds.
+See the [Lighthouse CI configuration reference](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html).
+
 ## Linting
 
 Run `npm run lint` before committing. It runs all three checks:

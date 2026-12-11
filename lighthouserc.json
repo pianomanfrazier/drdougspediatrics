@@ -1,0 +1,20 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": ".netlify/lighthouse-public",
+      "url": ["http://localhost/", "http://localhost/payment-plans/"],
+      "numberOfRuns": 1,
+      "settings": {
+        "onlyCategories": ["accessibility", "performance", "best-practices", "seo"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "http-status-code": "error",
+        "document-title": "error",
+        "html-has-lang": "error",
+        "categories:accessibility": ["warn", { "minScore": 1 }]
+      }
+    }
+  }
+}
