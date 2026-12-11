@@ -271,6 +271,11 @@ popup keyboard controls, and directions with the map CDN blocked. The Diagnostic
 Tools accordion loaded its Vimeo frame, but Vimeo restricted playback on the
 test connection. HostGator timings and that video's playback need a live recheck.
 
+The hero now requests adaptive playback capped at 540p when playback starts at
+viewport widths up to 768px. Wider viewports request 720p. A local Chrome check
+with live Vimeo confirmed 540p at 390px and 720p at 1280px. Keyboard pause and
+play, resizing during playback, and the reduced-motion photo fallback passed.
+
 December 10 automated accessibility followup: `@axe-core/playwright` is integrated
 with the mocked Playwright suite (`npm run test:a11y`, also included in `npm test`).
 It scans WCAG 2.1 A/AA rules on both page shells at 320px/1280px, payment entry,

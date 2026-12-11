@@ -32,10 +32,17 @@
     }
 
     function play() {
+        const url = new URL(source);
+        if (window.matchMedia('(max-width: 768px)').matches) {
+            url.searchParams.set('initial_quality', '540p');
+            url.searchParams.set('max_quality', '540p');
+        } else {
+            url.searchParams.set('quality', '720p');
+        }
         frame = template.cloneNode(false);
         frame.removeAttribute('data-src');
         frame.hidden = false;
-        frame.src = source;
+        frame.src = url.href;
         fitVideo();
         container.append(frame);
         label.textContent = 'Pause background video';
