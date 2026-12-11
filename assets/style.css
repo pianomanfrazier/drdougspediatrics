@@ -16,7 +16,7 @@
     --color-purple: #9d4ed5;
     --color-white: #eaeaea;
     --color-light-white: #fafafa;
-    --color-dark: #303636;
+    --color-dark: #202323;
     --color-darkish: #414949;
     --text-light: var(--color-white);
     --text-dark: var(--color-dark);
@@ -328,7 +328,7 @@ input.error {
 
 #video-container {
     /* With #303636 hero text, even a black frame exceeds 3:1 for large text. */
-    background-color: rgba(182, 182, 182, 0.75);
+    background-color: rgba(182, 182, 182, 0.8);
 
     position: relative;
     min-height: 100vh;
