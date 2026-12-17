@@ -227,14 +227,22 @@ the contact-bar repair under ADA-013 is retained.
   processing, office reconciliation, and the deployed release. See the
   [result repair record](accessibility-repairs-2026-12-06.md#payment-result-followup).
 
+## Patient forms
+
+- [ ] **ADA-018, ADA-019, ADA-020 — Office documents (WCAG 1.1.1, 1.3.1,
+  2.4.2, 3.1.1):** Three repaired PDFs and their editable Word sources are
+  available locally. All three passed automated PDF/UA-1 validation and received
+  tag-order and visual review. Run PAC and a human screen-reader check, then
+  upload the three approved replacements separately at their existing HostGator
+  paths and verify the live downloads. See the
+  [patient PDF verification and release record](site-update-plan.md#patient-pdfs).
+
 ## Remaining report findings
 
 These items have not been implemented yet. Add a plain-language change summary,
 the report's WCAG mapping, and retest evidence as each is completed. The
 [remediation plan](site-update-plan.md) contains the detailed work scope.
 
-- [ ] **ADA-018, ADA-019, ADA-020 — Office documents:** repair and verify the three
-  current patient PDFs, then replace the authoritative live files.
 - [ ] **ADA-011, ADA-016 — Cherry:** correct widget image descriptions/decorative
   treatment and invisible keyboard focus.
 - [ ] **ADA-023 — OperaDDS:** correct rating, badge, and review-date contrast.

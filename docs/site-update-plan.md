@@ -228,9 +228,37 @@ Follow [hosting and payment test notes](deployment.md). Their earlier publishabl
 - Deploy new production Session/status endpoints before switching HostGator frontend assets. Keep legacy endpoint support briefly for cached pages, then retire it after cutover checks. Keep new status endpoints available for already-created Sessions during rollback. Version assets where needed to prevent mixed releases.
 - Back up the existing frontend/function release, confirm configuration privately, and release the tested pair. Verify staging traffic goes only to test endpoints; no routine live payment tests.
 
-## Patient PDFs: office work in parallel
+## Patient PDFs
 
-The office owns current editable sources and approved wording; Ryan supports checks/links/uploads. Do not rebuild forms from stale repository copies.
+December 11, 2026 — ADA-018, ADA-019, ADA-020 and local finding C. The
+[editable Word files](patient-forms/) and the three linked repository PDFs were
+updated using the supplied Word files as the approved wording. The New Patient
+packet includes the supplied HIPAA authorization and financial options, and the
+Small Smiles terms follow the supplied sign-up sheet. All three are still
+print-and-fill forms.
+
+- **ADA-018:** Rebuilt the registration and policies with headings, numbered
+  and bulleted lists, and column headers for the patient and Medicaid tables.
+- **ADA-019:** Replaced the five decorative layout shapes and rebuilt the
+  condition checklist so each of the 77 entries reads with its own Yes/No prompt.
+  Restored the split condition labels and corrected the “Heart Attach” typo.
+- **ADA-020:** Removed the decorative smiley and divider. Tagged the enrollment
+  table's column headers and both the row and column headers in the rate tables.
+
+All three PDFs passed veraPDF 1.30.4's automated PDF/UA-1 checks. Local review
+covered the English language and title metadata, tag order, heading levels,
+table headers, page renders, and signature lines. PAC, human screen-reader
+checks, independent retesting, and HostGator upload are pending. Confirm what
+completion assistance the office can offer for these print forms.
+
+For future edits, save changes in the Word source and export with document
+structure tags enabled, using LibreOffice Writer's PDF/UA option or Word's
+tagged PDF export. The first cell of each data row in the two Small Smiles rate
+tables was assigned row-header scope after export. Verify that scope after each
+export and restore it in the PDF table editor if needed. Check the exported
+files again before release.
+
+The office owns current editable sources and approved wording; Ryan supports checks/links/uploads. Use the latest office-approved sources for future revisions.
 
 1. Inventory/back up actual HostGator PDFs and Word/Acrobat sources. Compare privately; the report identifies a newer live New Patient form than the repository version.
 2. Repair source headings, lists/tables, reading order, image alternatives/decorative roles, title, and English language. Export Word PDFs with document structure tags enabled, not Print to PDF. Exporting alone does not establish accessibility.
