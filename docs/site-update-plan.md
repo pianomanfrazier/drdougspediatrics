@@ -41,6 +41,26 @@ Planning review inspected repository revision `1cc9b27`: zoom restrictions, opac
 
 The external benchmark is WCAG 2.1 AA. Retain additional local WCAG 2.2 observations as engineering checks without silently changing the assessment benchmark or its issue count.
 
+### December 22 retest follow-up
+
+The confidential retest confirmed 23 findings from the initial assessment and
+reported two new first-party findings. ADA-028 extends local finding 01 to
+include focus-indicator contrast on the scrolling Back to top link. ADA-029
+extends local finding 04 to cover status feedback when a cancelled Stripe
+Checkout reopens the payment dialog. The retest records vendor findings against
+the versions tested. See the vendor notes below for subsequent local changes.
+
+- **ADA-028 — WCAG 1.4.11.** Back to top has a white inner focus ring and a
+  dark outer ring so the indicator remains visible over varied backgrounds.
+- **ADA-029 — WCAG 4.1.3.** A verified cancellation is shown inside the reopened
+  dialog and included in the accessible description of the first focused field.
+  The dialog retains the amount for a retry and clears the message on a normal
+  open. The page also retains the result after the dialog closes.
+
+Both repairs are local. See the [retest checklist](audit-handoff-checklist.md#december-22-retest-follow-up)
+for verification and remaining checks. Keep the confidential report outside the
+public repository.
+
 ## Complete issue crosswalk
 
 Maintain the [auditor handoff checklist](audit-handoff-checklist.md) alongside
@@ -273,7 +293,7 @@ The inactive breach-notice PDF is outside the three-document assessment scope. P
 
 These are proposed office actions; no messages have been sent:
 
-- **Cherry:** request image semantics, visible keyboard focus, current VPAT/ACR, and a fix date, referencing ADA-011/016. Check supported settings first. Test calculator/language/navigation states without submitting a real financing application.
+- **Cherry:** the Payment Plans page uses Cherry's supplied image-free settings with the site's existing colors, Roboto body text, and Catamaran headings. On the local page at 320px and 1280px, Chromium loaded the vendor widget, showed the calculator, explanation, and FAQ, and found no hero image. The initial Tab sequence had no hidden or offscreen focus targets in these checks. Analytics was mocked. Confirm ADA-011 and ADA-016 in the deployed widget, including visible focus and the other calculator, language, and navigation states.
 - **OperaDDS:** inspect rating/badge/date color settings; otherwise request a provider correction and current VPAT/ACR for ADA-023. Measure rendered output. Naming the parent frame does not fix internal contrast.
 - **RSI:** obtain detailed PAC reports/screenshots and the criterion matrix through the office's existing channel; clarify vendor priorities and arrange retest after release.
 

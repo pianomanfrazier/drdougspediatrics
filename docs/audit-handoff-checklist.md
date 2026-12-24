@@ -237,6 +237,20 @@ the contact-bar repair under ADA-013 is retained.
   paths and verify the live downloads. See the
   [patient PDF verification and release record](site-update-plan.md#patient-pdfs).
 
+## December 22 retest follow-up
+
+- **ADA-028 — Back to top focus contrast (WCAG 1.4.11, AA).** The link has
+  a white inner ring and a dark outer ring on keyboard focus. A Chromium
+  keyboard test passed, and both rings were visible in local screenshots over
+  loaded map tiles and the gallery. Repeat the check on the deployed Home page.
+- **ADA-029 — Cancellation status (WCAG 4.1.3, AA).** A verified Stripe
+  cancellation appears in the reopened dialog and is part of the focused
+  Account number field's accessible description. Mocked Chromium tests verified
+  the cancellation return, the field's focus and description, amount retention,
+  and clearing the dialog message on a normal reopen. With Windows Narrator
+  and Stripe in test mode, cancel from Checkout and confirm that the message is
+  spoken on return.
+
 ## Remaining report findings
 
 These items have not been implemented yet. Add a plain-language change summary,
@@ -247,7 +261,8 @@ the report's WCAG mapping, and retest evidence as each is completed. The
   treatment and invisible keyboard focus.
 - [ ] **ADA-023 — OperaDDS:** correct rating, badge, and review-date contrast.
 
-The checklist covers all 26 report IDs. There is no ADA-005 in the assessment.
+The checklist covers all 26 original report IDs and the 2 new retest IDs. There
+is no ADA-005 in the initial assessment.
 Legacy payment-result feedback is repaired locally as recorded above. Hosted
 Checkout return/cancel handling is now implemented locally as described below;
 manual hosted payment checks and deployment remain pending. These are not
