@@ -107,10 +107,21 @@ test('lost creation is retried with the same key; storage contains no entry data
 
 test('cancel expires the old Session before permitting a new attempt', async ({ page }) => {
   const session = await begin(page); await returning(page, session, 'cancel');
-  await expect(page.getByRole('status')).toHaveText(/Checkout cancelled/);
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  const account = dialog.getByRole('textbox', { name: 'Account number' });
+  await expect(dialog.getByRole('status')).toHaveText(/Checkout cancelled\. No payment was completed/);
+  await expect(account).toBeFocused();
+  await expect(account).toHaveAccessibleDescription(/Checkout cancelled.*2–5 digit account number/);
   await expect(page.getByLabel('Amount (USD)', { exact: true })).toHaveValue('12.34');
-  await page.getByRole('button', { name: 'Close payment dialog' }).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('status')).toHaveText(/Checkout cancelled/);
+  await trigger(page).click();
+  await expect(dialog.getByRole('status')).toHaveCount(0);
+  await expect(account).toBeFocused();
+  await expect(account).toHaveAccessibleDescription(/^Enter the 2–5 digit account number/);
+  await page.keyboard.press('Escape');
+  await expect(trigger(page)).toBeFocused();
   const next = await begin(page);
   expect(session.status).toBe('expired'); expect(next.attempt_id).not.toBe(session.attempt_id);
   expect(posts.some(post => post.action === 'cancel')).toBe(true);
@@ -146,7 +157,7 @@ test('back navigation resumes the existing Session; a success URL alone proves n
   await expect(trigger(page)).toBeDisabled();
   await expect(page.getByRole('link', { name: 'Continue secure checkout' })).toHaveAttribute('href', session.url);
   await page.getByRole('button', { name: 'Cancel this payment' }).click();
-  await expect(page.getByRole('status')).toHaveText(/Checkout cancelled/);
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText(/Checkout cancelled/);
 });
 
 test('legacy unconfirmed payments remain blocked after migration', async ({ page }) => {

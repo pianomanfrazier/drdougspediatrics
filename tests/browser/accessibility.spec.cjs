@@ -62,6 +62,22 @@ async function home(page) {
   await expect(page.locator('#video-toggle')).toBeVisible();
 }
 
+test('Back to top has a two-color keyboard focus ring', async ({ page }) => {
+  await home(page);
+  const backToTop = page.getByRole('link', { name: 'Back to top' });
+  await expect(backToTop).toHaveCount(0);
+
+  await page.locator('.gallery').scrollIntoViewIfNeeded();
+  await expect(backToTop).toBeVisible();
+  await page.getByRole('link', { name: 'FAQ', exact: true }).evaluate(el => el.focus({ preventScroll: true }));
+  await page.keyboard.press('Tab');
+  await expect(backToTop).toBeFocused();
+  await expect(backToTop).toHaveCSS('outline', 'rgb(255, 255, 255) solid 3px');
+  await expect(backToTop).toHaveCSS('box-shadow', 'rgb(26, 26, 26) 0px 0px 0px 6px');
+  await page.keyboard.press('Enter');
+  await expect(backToTop).toHaveCount(0);
+});
+
 for (const width of [320, 1280]) {
   test.describe(`${width}px first-party accessibility`, () => {
     test.use({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
