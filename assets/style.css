@@ -262,8 +262,8 @@ dialog#payment-modal {
     margin-left: 0;
     margin-right: 0;
 }
-#payment-form > .form-row {
-    margin-bottom: 1em;
+#payment-entry > .form-row + .form-row {
+    margin-top: 1rem;
 }
 .form-row label {
     text-align: left;
@@ -298,6 +298,22 @@ input.error {
 }
 #payment-errors:not(:empty) {
     margin-bottom: 1rem;
+}
+#payment-dialog-status {
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+    border-left: 4px solid #448989;
+    border-radius: 4px;
+    background: #edf3f3;
+    text-align: left;
+}
+#payment-dialog-status p {
+    margin: 0;
+    line-height: 1.4;
+}
+#payment-dialog-status p + p {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
 }
 #payment-button {
     margin-top: 0.7em;

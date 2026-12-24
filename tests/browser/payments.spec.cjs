@@ -106,16 +106,23 @@ test('lost creation is retried with the same key; storage contains no entry data
 });
 
 test('cancel expires the old Session before permitting a new attempt', async ({ page }) => {
-  const session = await begin(page); await returning(page, session, 'cancel');
+  const session = await begin(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await returning(page, session, 'cancel');
   const dialog = page.getByRole('dialog');
   const account = dialog.getByRole('textbox', { name: 'Account number' });
-  await expect(dialog.getByRole('status')).toHaveText(/Checkout cancelled\. No payment was completed/);
+  await expect(dialog.getByRole('status')).toHaveText(
+    'Checkout cancelled. No payment was completed. You can edit your details and start again.'
+  );
+  await expect(page.locator('#payment-feedback')).not.toHaveAttribute('data-state');
+  await expect(page.locator('#payment-status')).toBeEmpty();
   await expect(account).toBeFocused();
   await expect(account).toHaveAccessibleDescription(/Checkout cancelled.*2–5 digit account number/);
   await expect(page.getByLabel('Amount (USD)', { exact: true })).toHaveValue('12.34');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole('status')).toHaveText(/Checkout cancelled/);
+  await expect(page.locator('#payment-status')).toBeEmpty();
+  await expect(trigger(page)).toBeFocused();
   await trigger(page).click();
   await expect(dialog.getByRole('status')).toHaveCount(0);
   await expect(account).toBeFocused();

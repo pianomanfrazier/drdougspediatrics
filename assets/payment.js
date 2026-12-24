@@ -4,6 +4,7 @@ const $form = document.getElementById('payment-form');
 const $errors = document.getElementById('payment-errors');
 const $trigger = document.getElementById('modal-button');
 const $account = document.getElementById('invoice-number');
+const accountDescription = $account.getAttribute('aria-describedby');
 const $amount = document.getElementById('invoice-amount');
 const $entry = document.getElementById('payment-entry');
 const $review = document.getElementById('payment-review');
@@ -41,8 +42,9 @@ function controls() {
   $trigger.disabled = !config || locked;
   for (const button of [$confirm, $cancel, $recheck, $retry]) button.disabled = busy;
 }
-function showResult(state, message, url) {
-  $feedback.dataset.state = state;
+function showResult(state, message = '', url) {
+  if (state) $feedback.dataset.state = state;
+  else delete $feedback.dataset.state;
   $status.textContent = message;
   $followup.hidden = !['unknown', 'pending'].includes(state);
   $recheck.hidden = !attempt?.sessionId || !['unknown', 'pending', 'open'].includes(state);
@@ -50,7 +52,8 @@ function showResult(state, message, url) {
   $resume.hidden = state !== 'open' || !safeCheckoutURL(url);
   if (!$resume.hidden) $resume.href = url; else $resume.removeAttribute('href');
   $cancel.hidden = $resume.hidden;
-  controls(); $feedback.scrollIntoView({ block: 'nearest' });
+  controls();
+  if (state) $feedback.scrollIntoView({ block: 'nearest' });
 }
 function unknown() {
   locked = true;
@@ -82,18 +85,18 @@ function displayStatus(result, cancelled = false) {
   switch (result.status) {
     case 'succeeded':
       $form.reset(); finish('succeeded', `Payment received. Your payment of ${money(result.amount)} was confirmed.`); break;
-    case 'expired': {
-      const message = cancelled ? 'Checkout cancelled. No payment was completed. You can edit your details and start again.'
-        : 'This checkout has expired without a completed payment. You can start again.';
-      finish('cancelled', message);
+    case 'expired':
       if (cancelled) {
+        finish();
         $amount.value = (result.amount / 100).toFixed(2);
-        showEntry(message);
+        showEntry(true);
+        $trigger.focus({ preventScroll: true });
         $modal.showModal();
         $account.focus();
+      } else {
+        finish('cancelled', 'This checkout has expired without a completed payment. You can start again.');
       }
       break;
-    }
     case 'failed':
       finish('failed', 'This payment was not completed. Please check your details or contact the office before trying again.'); break;
     case 'open':
@@ -159,9 +162,9 @@ function showFieldError(field, message) {
 function summary() {
   $errors.textContent = fields.some(field => field.input.getAttribute('aria-invalid') === 'true') ? 'Please correct the fields marked below.' : '';
 }
-function showEntry(message = '') {
-  $dialogStatus.textContent = message;
-  $dialogStatus.hidden = !message;
+function showEntry(cancelled = false) {
+  $dialogStatus.hidden = !cancelled;
+  $account.setAttribute('aria-describedby', cancelled ? `payment-dialog-status ${accountDescription}` : accountDescription);
   $entry.hidden = false; $review.hidden = true; fields.forEach(field => showFieldError(field, '')); summary();
 }
 fields.forEach(field => field.input.addEventListener('input', () => {
