@@ -11,16 +11,24 @@
         content="Our office is designed for kids to have some fun and relax! Dr. Doug is easy going and has extra training in caring for infants, children and adolescents.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/assets/vendor/normalize/normalize-5.0.0.min.css">
-    <link rel="stylesheet" href="/assets/style.css?v=20261223-cancel-notice">
+    <link rel="stylesheet" href="/assets/style.css?v=20261223-cookie-banner">
     <link rel="shortcut icon" href="/assets/images/favicon.svg">
     <script defer src="/assets/accordion.js"></script>
+    <script defer src="/assets/cookie-notice.js?v=20261223-cookie-banner"></script>
 </head>
 
 <body id="top">
+    <section class="cookie-notice" aria-label="Cookie notice">
+        <div class="cookie-notice-content">
+            <img class="cookie-notice-icon" src="/assets/images/cookie.svg" alt="" width="24" height="24">
+            <p><strong>A little about cookies</strong> Videos, reviews, maps, and payment services may use cookies or similar storage. You can manage cookies in your browser settings.</p>
+            <button type="button" aria-label="Got it, dismiss cookie notice" hidden>Got it</button>
+        </div>
+    </section>
     <div id="video-container">
     <div class="flex flex-wrap items-center content-between top-bar pt-1">
         <div>
-            <a href="tel:435-792-3033">
+            <a href="tel:435-792-3033" data-cookie-notice-next>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     class="feather feather-phone fill-cream">
