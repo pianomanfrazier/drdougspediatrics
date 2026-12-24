@@ -11,7 +11,7 @@
         content="Our office is designed for kids to have some fun and relax! Dr. Doug is easy going and has extra training in caring for infants, children and adolescents.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/assets/vendor/normalize/normalize-5.0.0.min.css">
-    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/style.css?v=20261223-retest">
     <link rel="shortcut icon" href="/assets/images/favicon.svg">
     <script defer src="/assets/accordion.js"></script>
 </head>
@@ -74,9 +74,10 @@
         <form id="payment-form" novalidate>
             <p id="payment-errors" class="field-error" role="alert" aria-atomic="true"></p>
             <div id="payment-entry">
+            <p id="payment-dialog-status" role="status" aria-atomic="true" hidden></p>
             <div class="form-row">
                 <label for="invoice-number">Account number</label>
-                <input id="invoice-number" type="text" inputmode="numeric" required aria-describedby="invoice-number-help invoice-number-error" autofocus>
+                <input id="invoice-number" type="text" inputmode="numeric" required aria-describedby="payment-dialog-status invoice-number-help invoice-number-error" autofocus>
                 <p id="invoice-number-help" class="payment-help">Enter the 2–5 digit account number provided by the office, including any leading zeros.</p>
                 <p id="invoice-number-error" class="field-error" hidden></p>
             </div>
@@ -675,7 +676,7 @@
     </footer>
 
     <script src="/assets/payment-config.js?v=20261208-checkout"></script>
-    <script src="/assets/payment.js?v=20261208-checkout"></script>
+    <script src="/assets/payment.js?v=20261223-retest"></script>
     <script src="/assets/map-loader.js"></script>
     <script src="/assets/btt-btn.js"></script>
     <script src="/assets/background-video.js"></script>

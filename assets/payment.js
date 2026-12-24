@@ -1,4 +1,5 @@
 const $modal = document.getElementById('payment-modal');
+const $dialogStatus = document.getElementById('payment-dialog-status');
 const $form = document.getElementById('payment-form');
 const $errors = document.getElementById('payment-errors');
 const $trigger = document.getElementById('modal-button');
@@ -81,11 +82,18 @@ function displayStatus(result, cancelled = false) {
   switch (result.status) {
     case 'succeeded':
       $form.reset(); finish('succeeded', `Payment received. Your payment of ${money(result.amount)} was confirmed.`); break;
-    case 'expired':
-      finish('cancelled', cancelled ? 'Checkout cancelled. No payment was completed. You can edit your details and start again.'
-        : 'This checkout has expired without a completed payment. You can start again.');
-      if (cancelled) { $amount.value = (result.amount / 100).toFixed(2); showEntry(); $modal.showModal(); $account.focus(); }
+    case 'expired': {
+      const message = cancelled ? 'Checkout cancelled. No payment was completed. You can edit your details and start again.'
+        : 'This checkout has expired without a completed payment. You can start again.';
+      finish('cancelled', message);
+      if (cancelled) {
+        $amount.value = (result.amount / 100).toFixed(2);
+        showEntry(message);
+        $modal.showModal();
+        $account.focus();
+      }
       break;
+    }
     case 'failed':
       finish('failed', 'This payment was not completed. Please check your details or contact the office before trying again.'); break;
     case 'open':
@@ -151,7 +159,9 @@ function showFieldError(field, message) {
 function summary() {
   $errors.textContent = fields.some(field => field.input.getAttribute('aria-invalid') === 'true') ? 'Please correct the fields marked below.' : '';
 }
-function showEntry() {
+function showEntry(message = '') {
+  $dialogStatus.textContent = message;
+  $dialogStatus.hidden = !message;
   $entry.hidden = false; $review.hidden = true; fields.forEach(field => showFieldError(field, '')); summary();
 }
 fields.forEach(field => field.input.addEventListener('input', () => {
