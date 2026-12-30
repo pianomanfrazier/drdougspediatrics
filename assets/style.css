@@ -545,9 +545,12 @@ input.error {
     max-width: 40em;
 }
 .reviews-iframe {
+    display: block;
     width: 100%;
     border: none;
     min-height: 560px;
+    /* Darken OperaDDS review dates across the embedded document. */
+    filter: brightness(75%) contrast(200%);
 }
 
 /* SITE NAVIGATION */
@@ -1046,9 +1049,6 @@ thead th {
 .measure {
     max-width: 45em;
 }
-.mt-minus {
-    margin-top: -1em;
-}
 .mt-3 {
     margin-top: 3em;
 }
@@ -1153,4 +1153,10 @@ img.w-100 {
 #mapid:focus-visible,
 #mapid :focus-visible {
     outline: 4px solid #448989 !important;
+}
+
+/* Cherry Payment Plans a11y fix */
+#widgets-container a:focus-visible {
+    outline: 2px solid #414949 !important;
+    outline-offset: 2px;
 }
